@@ -1,0 +1,95 @@
+<div
+  class="shell"
+  [class.fold]="navState.collapsed"
+  [class.dark]="navState.dark"
+>
+  @if (!navState.collapsed) {
+    <div class="shade" (click)="navState.collapsed = true"></div>
+  }
+  <prep-sidebar />
+  <main>
+    <prep-top-bar />
+    @if (ui.busy) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (ui.error) {
+      <div class="alert">
+        {{ ui.error }}<button (click)="ui.error = ''">Dismiss</button>
+      </div>
+    }
+    @if (ui.message) {
+      <div role="status" class="toast">{{ ui.message }}</div>
+    }
+    <div class="content">
+      @if (!store.loaded) {
+        <article>
+          {{ ui.error ? "Workspace unavailable" : "Opening your workspace…" }}
+          <button (click)="store.refresh()">Retry</button>
+        </article>
+      } @else if (cards.edit) {
+        <prep-question-editor />
+      } @else if (cards.detail) {
+        <prep-question-detail />
+      } @else {
+        @if (navState.page !== navState.pages.Dashboard) {
+          <div class="line">
+            <h1>{{ navState.title }}</h1>
+            @if (navState.page === navState.pages.Roadmap) {
+              <button (click)="outline.node(null)">+ Technology</button>
+            }
+            @if (navState.page === navState.pages.Projects) {
+              <button (click)="projects.project = { questions: [] }">
+                + Add project
+              </button>
+            }
+          </div>
+        }
+        @switch (navState.page) {
+          @case (navState.pages.Dashboard) {
+            <prep-dashboard-page />
+          }
+          @case (navState.pages.Roadmap) {
+            <prep-learning-roadmap />
+          }
+          @case (navState.pages.Inbox) {
+            <prep-saved-posts />
+          }
+          @case (navState.pages.QuestionBank) {
+            <prep-question-table />
+          }
+          @case (navState.pages.Important) {
+            <prep-question-table />
+          }
+          @case (navState.pages.Test) {
+            @if (!session.test) {
+              <prep-test-setup />
+              <prep-question-table />
+            } @else if (session.active) {
+              <prep-active-test />
+            } @else {
+              <prep-test-review />
+            }
+          }
+          @case (navState.pages.History) {
+            <prep-test-history />
+          }
+          @case (navState.pages.Evaluation) {
+            <prep-evaluation-import />
+          }
+          @case (navState.pages.Revisions) {
+            <prep-revision-planner />
+          }
+          @case (navState.pages.Projects) {
+            <prep-project-list />
+          }
+          @case (navState.pages.Excel) {
+            <prep-workbook-import />
+          }
+          @case (navState.pages.Settings) {
+            <prep-settings-page />
+          }
+        }
+      }
+    </div>
+  </main>
+</div>

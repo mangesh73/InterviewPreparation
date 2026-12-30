@@ -1,0 +1,129 @@
+@if (navState.page === navState.pages.QuestionBank && list.filter.id?.length) {
+  <article class="line">
+    <div>
+      <b>Roadmap selection · {{ list.filtered.length }} questions</b>
+      <p>
+        {{ list.filtered[0]?.technology }} · {{ list.filtered[0]?.module }} ·
+        {{ list.filtered[0]?.topic }}
+      </p>
+    </div>
+    <div class="row">
+      <button (click)="navState.go(navState.pages.Roadmap)">
+        Back to roadmap</button
+      ><button
+        [disabled]="!list.filtered.length"
+        (click)="exam.practice(list.filtered.slice(0, 200))"
+      >
+        Practice selection
+      </button>
+    </div>
+  </article>
+}
+<article>
+  <prep-question-filters />
+  @if (list.selected.length) {
+    <div class="row">
+      <strong>{{ list.selected.length }} selected</strong
+      ><button (click)="list.selected = []">Clear</button
+      ><select [(ngModel)]="list.bulk">
+        @for (st of fields.statuses; track st) {
+          <option [value]="st">{{ fields.label(st) }}</option>
+        }</select
+      ><button (click)="list.bulkSave()">Update status</button>
+      @if (navState.page !== navState.pages.Test) {
+        <button
+          class="primary"
+          (click)="
+            navState.go(navState.pages.Test);
+            exam.config.count = list.selected.length
+          "
+        >
+          Take test
+        </button>
+      }
+    </div>
+  }
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <input
+              type="checkbox"
+              aria-label="Select page"
+              [checked]="list.hasPage()"
+              (change)="list.selectPage()"
+            />
+          </th>
+          <th>Question</th>
+          @for (k of list.columns; track k) {
+            <th>{{ fields.label(k) }}</th>
+          }
+          <th>Important</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (q of list.results; track q.id) {
+          <tr>
+            <td>
+              <input
+                type="checkbox"
+                [attr.aria-label]="q.code"
+                [checked]="list.selected.includes(q.id)"
+                (change)="list.toggle(list.selected, q.id)"
+              />
+            </td>
+            <td>
+              <button class="plain" (click)="cards.attemptsFor(q)">
+                {{ q.question }}
+              </button>
+            </td>
+            @for (k of list.columns; track k) {
+              <td>
+                {{
+                  k === "status"
+                    ? fields.label(q[k])
+                    : k === "score" && q.score != null
+                      ? (q.score | number: "1.0-1") + "%"
+                      : (q[k] ?? "—")
+                }}
+              </td>
+            }
+            <td>
+              <button
+                class="plain"
+                aria-label="Toggle important"
+                (click)="cards.shortcut(q)"
+              >
+                <i-lucide name="star" [class.gold]="q.important" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10">
+              No matching questions. Adjust filters or import a workbook.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="line">
+    <span>{{ list.filtered.length }} questions</span>
+    <div class="row">
+      <button
+        [disabled]="!list.pageIndex"
+        (click)="list.pageIndex = list.pageIndex - 1"
+      >
+        Previous</button
+      >{{ list.pageIndex + 1
+      }}<button
+        [disabled]="(list.pageIndex + 1) * list.size >= list.filtered.length"
+        (click)="list.pageIndex = list.pageIndex + 1"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</article>

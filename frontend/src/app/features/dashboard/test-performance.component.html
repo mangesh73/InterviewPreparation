@@ -1,0 +1,31 @@
+<article>
+  <h2>Test performance</h2>
+  <p>
+    {{ dashboard.summary.tests }} completed ·
+    {{ dashboard.summary.average }} average
+  </p>
+  @for (t of dashboard.progress; track t.name) {
+    <p class="line">
+      {{ t.name }} <strong>{{ t.score }}</strong>
+    </p>
+  }
+  @if (store.data.weakTopics?.length) {
+    <h3>Weak topics</h3>
+    @for (w of store.data.weakTopics.slice(0, 5); track w.name) {
+      <p class="line">
+        {{ w.name }} · {{ w.attempts }} attempts
+        <strong>{{ w.percent }}%</strong>
+      </p>
+    }
+  }
+  <h3>Recent assessments</h3>
+  @for (t of store.data.tests.slice(0, 3); track t.id) {
+    <button class="list" (click)="exam.load(t.id)">
+      {{ t.title }} <span>{{ fields.label(t.status) }}</span>
+    </button>
+  } @empty {
+    <button (click)="navState.go(navState.pages.Test)">
+      Create your first test
+    </button>
+  }
+</article>

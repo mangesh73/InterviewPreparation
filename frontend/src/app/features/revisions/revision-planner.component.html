@@ -1,0 +1,53 @@
+<article>
+  <div class="line">
+    <div class="row">
+      @for (group of ["Due now", "Upcoming", "Completed"]; track group) {
+        <button
+          [class.primary]="planner.revisionGroup === group"
+          (click)="planner.revisionGroup = group"
+        >
+          {{ group }}
+        </button>
+      }
+    </div>
+    <button
+      [disabled]="!planner.revisions.length"
+      (click)="exam.practice(planner.revisions.slice(0, 20))"
+    >
+      Start revision test
+    </button>
+  </div>
+  @for (q of planner.revisions; track q.id) {
+    <div class="line sep">
+      <div>
+        <button class="link" (click)="cards.attemptsFor(q)">
+          {{ q.question }}
+        </button>
+        <p>
+          {{
+            q.due < dashboard.today
+              ? "Overdue"
+              : q.due === dashboard.today
+                ? "Today"
+                : q.due
+          }}
+          · {{ q.score | number: "1.0-1" }}% · {{ q.feedback }}
+        </p>
+      </div>
+      <div class="row">
+        <input
+          type="date"
+          [(ngModel)]="q.due"
+          aria-label="Revision date"
+        /><button (click)="planner.revision(q, '', 'PATCH')">Reschedule</button>
+        @if (!q.completedRevision) {
+          <button (click)="planner.revision(q, '/complete', 'POST')">
+            Complete
+          </button>
+        }
+      </div>
+    </div>
+  } @empty {
+    <p>No revisions in this group.</p>
+  }
+</article>

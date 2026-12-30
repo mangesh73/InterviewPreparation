@@ -1,0 +1,75 @@
+<article>
+  <h2>Import workbook</h2>
+  <p>Choose a tracker or master workbook. Review the rows before confirming.</p>
+  <input
+    type="file"
+    accept=".xlsx"
+    (change)="excel.upload($any($event.target).files[0])"
+  />
+  @if (excel.batch) {
+    <h3>{{ excel.batch.file }} · {{ excel.batch.items.length }} rows</h3>
+    <p>{{ excel.batch.sheets.join(" · ") }}</p>
+    <details>
+      <summary>Header mapping</summary>
+      <pre>{{ excel.batch.mapping | json }}</pre>
+    </details>
+    <p>
+      {{ excel.duplicateCount("") }} valid ·
+      {{ excel.duplicateCount("Duplicate") }} duplicates ·
+      {{ excel.duplicateCount("invalid") }} invalid
+    </p>
+    <label
+      ><input type="checkbox" [(ngModel)]="excel.update" /> Update matching
+      application IDs from master workbook</label
+    >
+    @if (excel.update) {
+      <label
+        ><input type="checkbox" [(ngModel)]="excel.notes" /> Overwrite personal
+        notes</label
+      >
+    }
+    <div class="line">
+      <button
+        [disabled]="!excel.previewPage"
+        (click)="excel.previewPage = excel.previewPage - 1"
+      >
+        Previous</button
+      >Page {{ excel.previewPage + 1
+      }}<button
+        [disabled]="(excel.previewPage + 1) * 20 >= excel.batch.items.length"
+        (click)="excel.previewPage = excel.previewPage + 1"
+      >
+        Next</button
+      ><button
+        class="primary"
+        [disabled]="ui.busy"
+        (click)="excel.confirmImport()"
+      >
+        Confirm import
+      </button>
+    </div>
+    @for (
+      r of excel.batch.items.slice(
+        excel.previewPage * 20,
+        excel.previewPage * 20 + 20
+      );
+      track $index
+    ) {
+      <details>
+        <summary>
+          {{ r.sourceId }} · {{ r.technology }} · {{ r.question }}
+          <b>{{ r.issue || "Valid" }}</b>
+        </summary>
+        <pre>{{ r | json }}</pre>
+      </details>
+    }
+  }
+</article>
+<article>
+  <h2>Export</h2>
+  <div class="row">
+    <a class="btn" href="/api/v1/exports/excel"
+      ><i-lucide name="download" /> Master workbook</a
+    ><a class="btn" href="/api/v1/exports/template">Empty template</a>
+  </div>
+</article>

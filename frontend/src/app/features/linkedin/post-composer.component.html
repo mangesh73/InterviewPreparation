@@ -1,0 +1,60 @@
+<div class="post-composer">
+  <label
+    >Paste LinkedIn post<textarea
+      rows="7"
+      [(ngModel)]="inbox.post.raw"
+      placeholder="Paste the full post, including numbered questions…"
+    ></textarea>
+  </label>
+  @if (inbox.post.technology && inbox.post.module && inbox.post.topic) {
+    <div class="row">
+      <b class="accent"
+        >{{ inbox.post.technology }} / {{ inbox.post.module }} /
+        {{ inbox.post.topic }}</b
+      ><button
+        (click)="
+          inbox.post.technology = '';
+          inbox.post.module = '';
+          inbox.post.topic = ''
+        "
+      >
+        Clear topic
+      </button>
+    </div>
+  }
+  <details>
+    <summary>Topic and source details</summary>
+    <div class="fields">
+      @for (k of ["technology", "module", "topic", "company", "url"]; track k) {
+        <label
+          >{{ fields.label(k)
+          }}<input [(ngModel)]="inbox.post[k]" [attr.list]="'post-' + k" />
+          <datalist [id]="'post-' + k">
+            @for (v of inbox.optionsForPost(k); track v) {
+              <option [value]="v"></option>
+            }</datalist
+        ></label>
+      }
+      <label
+        >Difficulty<select [(ngModel)]="inbox.post.difficulty">
+          @for (d of fields.difficulties; track d) {
+            <option>{{ d }}</option>
+          }
+        </select></label
+      >
+    </div>
+  </details>
+  <div class="post-controls">
+    <prep-post-category [post]="inbox.post" />
+    <button
+      type="button"
+      class="primary"
+      [disabled]="
+        ui.busy || !inbox.post.raw?.trim() || inbox.emptyCategory(inbox.post)
+      "
+      (click)="inbox.addPost()"
+    >
+      <i-lucide name="plus" /> Add
+    </button>
+  </div>
+</div>

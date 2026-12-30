@@ -1,0 +1,52 @@
+<article>
+  <div class="line">
+    <h2>TEST-{{ session.test.id }} · {{ session.test.title }}</h2>
+    <button (click)="session.test = null">New test</button>
+  </div>
+  <p>
+    {{ fields.label(session.test.status) }} ·
+    {{ session.test.questions.length }} questions ·
+    {{ session.test.minutes || "Unlimited" }}
+    {{ session.test.minutes ? "min" : "" }} · {{ session.test.maximum }} marks
+  </p>
+  @if (session.test.status === "DRAFT") {
+    <button class="primary" (click)="exam.load(session.test.id, '/start')">
+      Start test
+    </button>
+  } @else {
+    <div class="row">
+      <a class="btn" href="/api/v1/tests/{{ session.test.id }}/pdf"
+        >Download PDF</a
+      >
+      @if (!session.test.evaluation) {
+        <button class="primary" (click)="grading.evaluate(session.test.id)">
+          Import evaluation
+        </button>
+      }
+    </div>
+    @if (session.test.evaluation) {
+      <h2>
+        {{ session.test.score }} / {{ session.test.maximum }} ·
+        {{ session.test.percent | number: "1.0-1" }}%
+      </h2>
+      <p>
+        Externally generated evaluation ·
+        {{ session.test.evaluation.overallFeedback }}
+      </p>
+    }
+    @for (q of session.test.questions; track q.testQuestionId) {
+      <h3>{{ $index + 1 }}. {{ q.question }}</h3>
+      <pre>{{ q.answer || "Unanswered" }}</pre>
+      @for (r of session.test.evaluation?.results; track r.testQuestionId) {
+        @if (r.testQuestionId === q.testQuestionId) {
+          <p class="accent">
+            {{ r.score }} / {{ r.maxScore }} · {{ r.feedback }}
+          </p>
+          <p>Missing concepts: {{ r.missingConcepts.join(", ") }}</p>
+          <pre>{{ r.idealAnswer }}</pre>
+          <p>{{ r.followUpQuestions.join(" · ") }}</p>
+        }
+      }
+    }
+  }
+</article>

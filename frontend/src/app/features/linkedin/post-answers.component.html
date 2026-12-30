@@ -1,0 +1,59 @@
+<details class="post-answers">
+  <summary>
+    <span class="closed-title">{{
+      post.answerText ? "Show all answers" : "Add answers"
+    }}</span>
+    <span class="open-title">Hide answers</span>
+    @if (inbox.answerDrafts.has(post.id)) {
+      <small>Unsaved</small>
+    }
+  </summary>
+  @if (post.answerText && !inbox.answerDrafts.has(post.id)) {
+    <div class="answer-text">{{ post.answerText }}</div>
+    <button
+      type="button"
+      (click)="inbox.answerDrafts.set(post.id, post.answerText)"
+    >
+      Edit answers
+    </button>
+  } @else {
+    <label
+      >Answers for this post
+      <textarea
+        rows="9"
+        aria-label="Answers for this post"
+        [ngModel]="inbox.answerDrafts.get(post.id) ?? ''"
+        (ngModelChange)="inbox.answerDrafts.set(post.id, $event)"
+        [disabled]="ui.busy > 0"
+        placeholder="Paste or write all your answers here. Your numbering, bullet points and line breaks will be kept."
+      ></textarea>
+    </label>
+    <div class="row">
+      <button
+        type="button"
+        class="primary"
+        [disabled]="
+          ui.busy ||
+          !inbox.answerDrafts.has(post.id) ||
+          (!post.answerText && !inbox.answerDrafts.get(post.id)?.trim())
+        "
+        (click)="inbox.savePostAnswers(post)"
+      >
+        {{
+          post.answerText && !inbox.answerDrafts.get(post.id)?.trim()
+            ? "Clear answers"
+            : "Save answers"
+        }}
+      </button>
+      @if (inbox.answerDrafts.has(post.id)) {
+        <button
+          type="button"
+          [disabled]="ui.busy"
+          (click)="inbox.answerDrafts.delete(post.id)"
+        >
+          Cancel
+        </button>
+      }
+    </div>
+  }
+</details>

@@ -1,6 +1,6 @@
 # Future AI integration
 
-Keep evaluation generation independent of the local preview and transactional evaluation contract in Exams.java. A future provider can produce an untrusted draft. Include provider, model, rubric and prompt versions, retry budget, timeout, cost cap and a trace ID. Evaluate on fixed examples before changing prompts.
+Keep evaluation generation independent of the local preview and transactional evaluation contract in practice/EvaluationService.java. A future provider can produce an untrusted draft. Include provider, model, rubric and prompt versions, retry budget, timeout, cost cap and a trace ID. Evaluate on fixed examples before changing prompts.
 
 For RAG, require consent before reading a resume. Chunk by topic with source and access metadata, use a separate pgvector migration, scope results to the user and cite retrieved evidence. Treat retrieved text as untrusted. Test groundedness, retrieval coverage and prompt injection separately.
 

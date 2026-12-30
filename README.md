@@ -40,4 +40,18 @@ The app has no sign-in. Keep it on localhost. If you already use the Linux launc
 
 Install JDK 21, Maven 3.9, Node.js 24 with npm, PostgreSQL 16 server and client, curl and OpenSSL. Run `./scripts/local.sh` as a regular user from the project root. Open [the dashboard](http://127.0.0.1:4200) and use `./scripts/local.sh stop` to stop. Logs and database files live in `.local/`.
 
+## Where to find the code
+
+Start with the feature you want to change. For example, the LinkedIn answer editor and its save request live together in the [Angular inbox](frontend/src/app/features/linkedin). The [Spring inbox](backend/src/main/java/com/interviewprep/linkedin) handles that request and saves the post.
+
+| Folder | What belongs here |
+| --- | --- |
+| [Frontend features](frontend/src/app/features) | Screens, templates, styles, feature services and their unit tests |
+| [Frontend core](frontend/src/app/core) | Navigation, API requests, shared study data and notifications |
+| [Backend features](backend/src/main/java/com/interviewprep) | Spring controllers, services and question persistence |
+| [Database migrations](backend/src/main/resources/db/migration) | Versioned PostgreSQL schema and starter content |
+| [Browser tests](frontend/e2e) and [Java tests](backend/src/test/java/com/interviewprep) | Workflows that verify the UI and backend together, plus service tests |
+
+The [architecture guide](docs/ARCHITECTURE.md) maps each screen to its Java package and traces a save from the UI to the database.
+
 [Backups](docs/DATABASE_DESIGN.md) · [Tests](docs/TEST_CASES.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md)

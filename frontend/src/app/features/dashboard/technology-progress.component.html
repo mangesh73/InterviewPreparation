@@ -1,0 +1,35 @@
+<article>
+  <div class="line">
+    <h2>Technology progress</h2>
+    <button class="link" (click)="navState.go(navState.pages.Roadmap)">
+      View roadmap <i-lucide name="arrow-right" />
+    </button>
+  </div>
+  @for (t of dashboard.progress; track t.name; let i = $index) {
+    <button class="tech" (click)="navState.bank({ technology: t.name })">
+      <b class="symbol" [attr.data-tech]="t.name">{{
+        t.name === "JavaScript"
+          ? "JS"
+          : t.name === "TypeScript"
+            ? "TS"
+            : t.name === "React"
+              ? "⚛"
+              : t.name === "Core Java"
+                ? "☕"
+                : t.name === "Spring Boot"
+                  ? "S"
+                  : t.name.slice(0, 1)
+      }}</b>
+      <div>
+        <strong>{{ t.name }}</strong>
+        <div class="track">
+          <div [style.width.%]="t.pct"></div>
+        </div>
+      </div>
+      <span>{{ t.n }} / {{ t.total }}</span
+      ><strong>{{ t.pct }}%</strong>
+    </button>
+  } @empty {
+    <p>Import a workbook or add a question to track progress.</p>
+  }
+</article>

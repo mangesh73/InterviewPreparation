@@ -1,0 +1,95 @@
+<div class="line welcome">
+  <div>
+    <h1>Welcome back!</h1>
+    <p>Here’s your interview preparation overview.</p>
+  </div>
+  <span class="row"
+    ><i-lucide name="calendar-days" />{{
+      dashboard.date | date: "EEEE, d MMM y"
+    }}</span
+  >
+</div>
+<section class="hero">
+  <div>
+    <small><i-lucide name="book-open" /> Daily practice</small>
+    <h2>
+      {{
+        store.due.length
+          ? store.due.length + " questions due for revision"
+          : store.questions.length
+            ? "Ready for your next session?"
+            : "Build your
+            question bank"
+      }}
+    </h2>
+    <p>
+      {{
+        store.due.length
+          ? "Revisit the topics scheduled for today."
+          : store.questions.length
+            ? dashboard.summary.pending +
+              " questions pending across " +
+              dashboard.progress.length +
+              " technologies."
+            : "Bring your questions and notes
+            into one place."
+      }}
+    </p>
+    <div class="row">
+      <button
+        (click)="
+          store.questions.length
+            ? exam.resumeTest()
+            : navState.go(navState.pages.Excel)
+        "
+      >
+        {{ store.questions.length ? "Continue studying" : "Import workbook" }}
+        <i-lucide name="arrow-right" /></button
+      ><button class="glass" (click)="navState.go(navState.pages.Test)">
+        <i-lucide name="play" /> Take test
+      </button>
+    </div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <div class="orbit"></div>
+    <div class="orbit two"></div>
+    <b>✦</b><b>✦</b><b>✧</b>
+    <div class="card c1"></div>
+    <div class="card c2"></div>
+    <div class="card c3"><i-lucide name="code-xml" /><i></i><i></i><i></i></div>
+    <span><i-lucide name="check" /></span>
+  </div>
+</section>
+<div class="stats">
+  @for (m of dashboard.stats; track m[0]; let i = $index) {
+    <button
+      class="panel stat"
+      (click)="
+        i === 2
+          ? navState.go(navState.pages.Revisions)
+          : navState.bank(
+              i === 1
+                ? { status: 'COMPLETED' }
+                : i === 3
+                  ? { status: 'INTERVIEW_READY' }
+                  : {}
+            )
+      "
+    >
+      <div class="tint t{{ i }}"><i-lucide [name]="m[2]" /></div>
+      <div>
+        <span>{{ m[0] }}</span
+        ><strong>{{ m[1] }}</strong>
+      </div>
+      <i-lucide name="chevron-right" />
+    </button>
+  }
+</div>
+<div class="grid">
+  <prep-technology-progress />
+  <prep-preparation-status />
+</div>
+<div class="grid">
+  <prep-recent-questions />
+  <prep-test-performance />
+</div>

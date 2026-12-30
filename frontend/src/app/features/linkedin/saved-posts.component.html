@@ -1,0 +1,64 @@
+<article class="linkedin-saved">
+  <h2>Saved posts</h2>
+  <prep-post-composer />
+  <div class="post-filters">
+    <select
+      [(ngModel)]="inbox.categoryFilter"
+      aria-label="Filter saved posts by category"
+      class="category-filter"
+    >
+      <option [ngValue]="null">All categories</option>
+      <option value="">Uncategorized</option>
+      @for (name of inbox.postCategories; track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+    <input
+      type="search"
+      placeholder="Find a question or answer…"
+      aria-label="Search saved posts"
+      [(ngModel)]="inbox.savedSearch"
+    />
+  </div>
+  @for (p of inbox.savedPosts; track p.id) {
+    <details class="saved-post" [open]="inbox.latestPost === p.id">
+      <summary>
+        <span class="category-label">{{
+          inbox.postCategory(p) || "Uncategorized"
+        }}</span>
+        @if (p.company) {
+          {{ p.company }} ·
+        }
+        {{ p.approved ? "Imported" : "Saved" }}
+        <div>{{ p.raw.slice(0, 95) }}{{ p.raw.length > 95 ? "…" : "" }}</div>
+      </summary>
+      <div class="post-source">{{ p.raw }}</div>
+      <prep-post-answers [post]="p" />
+      <prep-post-category [post]="p" />
+      @if (
+        !p.approved && p.items.length === 1 && p.items[0].question === p.raw
+      ) {
+        @if (p.items[0].existing) {
+          <small>Already in Question Bank</small>
+        } @else if (!p.items[0].issue) {
+          <button
+            type="button"
+            class="link"
+            [disabled]="ui.busy"
+            (click)="inbox.importSavedPost(p)"
+          >
+            Add to Question Bank
+          </button>
+        }
+      }
+    </details>
+  } @empty {
+    <p>
+      {{
+        inbox.savedSearch || inbox.categoryFilter !== null
+          ? "No matching posts."
+          : "No saved posts."
+      }}
+    </p>
+  }
+</article>

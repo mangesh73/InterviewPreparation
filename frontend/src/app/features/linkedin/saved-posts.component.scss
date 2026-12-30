@@ -1,0 +1,84 @@
+.saved-post[open] > summary {
+  color: var(--brand);
+}
+.saved-post li {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.saved-post > summary div {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 13px;
+}
+.saved-post[open] > summary div {
+  display: none;
+}
+.post-source,
+.answer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink);
+  padding: 16px 0;
+}
+
+.category-filter {
+  max-width: min(100%, 240px);
+}
+.category-label {
+  display: inline-block;
+  padding: 3px 10px;
+  margin: 0 6px 4px 0;
+  color: var(--brand);
+  background: var(--lav);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.linkedin-saved h2 {
+  margin-bottom: 18px;
+}
+
+.post-controls,
+.post-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.post-controls {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.post-controls .category-editor {
+  margin: 0;
+}
+.post-controls > button {
+  min-height: 42px;
+  min-width: 104px;
+}
+.post-filters {
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.post-filters input {
+  flex: 1;
+  min-width: min(215px, 100%);
+}
+.post-filters select {
+  width: auto;
+}
+.saved-post summary {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .post-filters select {
+    width: 100%;
+    max-width: 100%;
+  }
+}

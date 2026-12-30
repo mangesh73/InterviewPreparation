@@ -1,0 +1,50 @@
+@if (projects.project) {
+  <article>
+    <div class="line">
+      <h2>Project preparation</h2>
+      <button (click)="projects.project = null">Close</button>
+    </div>
+    @for (k of projects.projectFields; track k) {
+      <label
+        >{{ fields.label(k) }}
+        @if (k === "name") {
+          <input [(ngModel)]="projects.project[k]" />
+        } @else {
+          <textarea [(ngModel)]="projects.project[k]"></textarea>
+        }
+      </label>
+    }
+    <label
+      >Linked questions<select
+        multiple
+        [(ngModel)]="projects.project.questions"
+      >
+        @for (q of store.questions; track q.id) {
+          <option [ngValue]="q.id">{{ q.question }}</option>
+        }
+      </select></label
+    ><button class="primary" (click)="projects.saveProject()">
+      Save project
+    </button>
+  </article>
+} @else {
+  @for (p of store.data.projects; track p.id) {
+    <article>
+      <div class="line">
+        <h2>{{ p.name }}</h2>
+        <div class="row">
+          <button (click)="projects.project = p">Open project</button
+          ><button
+            [disabled]="!p.questions?.length"
+            (click)="projects.practiceLinked(p)"
+          >
+            Take project test
+          </button>
+        </div>
+      </div>
+      <p>
+        {{ p.technologies }} · {{ p.questions?.length || 0 }} linked questions
+      </p>
+    </article>
+  }
+}

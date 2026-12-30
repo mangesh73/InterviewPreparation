@@ -1,0 +1,83 @@
+<div class="line">
+  <h2>{{ session.test.title }}</h2>
+  <b class="chip"><i-lucide name="clock" /> {{ session.timer }}</b>
+</div>
+<div class="grid exam">
+  <article>
+    <div class="line">
+      <span
+        >Question {{ session.index + 1 }} of
+        {{ session.test.questions.length }}</span
+      ><button [class.primary]="session.current.review" (click)="exam.flag()">
+        <i-lucide name="flag" /> Mark for review
+      </button>
+    </div>
+    <h2>{{ session.current.question }}</h2>
+    <textarea
+      class="code"
+      [disabled]="session.locking"
+      rows="14"
+      [(ngModel)]="session.current.answer"
+      (ngModelChange)="exam.changed()"
+      placeholder="Write your answer or code here…"
+      spellcheck="false"
+    ></textarea>
+    <div class="line">
+      <span>{{ session.saveState }}</span>
+      @if (session.saveState === "Save failed") {
+        <button (click)="exam.flush()">Retry</button>
+      }
+      <div class="row">
+        <button
+          [disabled]="session.locking || !session.index"
+          (click)="exam.step(session.index - 1)"
+        >
+          Previous</button
+        ><button
+          class="primary"
+          [disabled]="
+            session.locking ||
+            session.index + 1 === session.test.questions.length
+          "
+          (click)="exam.step(session.index + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </article>
+  <article>
+    <h2>Questions</h2>
+    <p>
+      {{ session.answered }} answered ·
+      {{ session.test.questions.length - session.answered }} unanswered ·
+      {{ session.flagged }} flagged
+    </p>
+    <div class="row">
+      @for (
+        q of session.test.questions;
+        track q.testQuestionId;
+        let i = $index
+      ) {
+        <button
+          [class.good]="q.answer.trim()"
+          [class.primary]="i === session.index"
+          (click)="exam.step(i)"
+        >
+          {{ i + 1 }}{{ q.review ? " ⚑" : "" }}
+        </button>
+      }
+    </div>
+    <hr />
+    <div class="row">
+      <button (click)="exam.step(-1)">Save & exit</button
+      ><button
+        class="primary"
+        [disabled]="session.locking"
+        (click)="exam.submit()"
+      >
+        Submit test
+      </button>
+    </div>
+  </article>
+</div>

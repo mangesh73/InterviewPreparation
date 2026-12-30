@@ -1,0 +1,64 @@
+<details
+  class="chapter"
+  [open]="!!outline.roadmapSearch || !!outline.roadmapStatus"
+>
+  <summary>
+    {{ module.name
+    }}{{
+      module.name === "High-level design"
+        ? " (HLD)"
+        : module.name === "Low-level design"
+          ? " (LLD)"
+          : ""
+    }}
+    <span
+      >{{ module.completedTopics }} / {{ module.children.length }} topics
+      completed</span
+    >
+  </summary>
+  <div class="row">
+    @if (module.questions.length) {
+      <button class="primary" (click)="outline.study(module.questions)">
+        Study {{ module.questions.length }} questions
+      </button>
+      <button (click)="exam.practice(module.questions.slice(0, 200))">
+        Practice test
+      </button>
+    }
+    <button (click)="outline.node(technology.id, module.id, module.name)">
+      Rename</button
+    ><button (click)="outline.node(module.id)">+ Topic</button>
+  </div>
+  @if (
+    module.name === "Atlassian practice" || module.name === "Google practice"
+  ) {
+    <p>
+      Original exercises inspired by public guidance.
+      {{
+        module.name === "Google practice"
+          ? "Estimate capacity and test your failure assumptions."
+          : "Explain trade-offs, then change one requirement."
+      }}
+    </p>
+    <a
+      class="link"
+      target="_blank"
+      rel="noopener noreferrer"
+      [href]="
+        module.name === 'Google practice'
+          ? 'https://sre.google/workbook/non-abstract-design/'
+          : 'https://www.atlassian.com/company/careers/resources/interviewing/engineering'
+      "
+      >Read the public guide ↗</a
+    >
+  }
+  <div class="lessons">
+    @for (topic of module.children; track topic.id) {
+      <prep-topic-card
+        [technology]="technology"
+        [module]="module"
+        [topic]="topic"
+      />
+    }
+  </div>
+</details>

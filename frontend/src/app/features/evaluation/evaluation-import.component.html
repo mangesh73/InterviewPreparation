@@ -1,0 +1,54 @@
+<article>
+  <label
+    >Submitted test<select
+      [(ngModel)]="grading.testId"
+      (change)="grading.preview = null"
+    >
+      <option [ngValue]="0">Select test</option>
+      @for (t of store.data.tests; track t.id) {
+        @if (["SUBMITTED", "EXPIRED"].includes(t.status)) {
+          <option [ngValue]="t.id">TEST-{{ t.id }} · {{ t.title }}</option>
+        }
+      }
+    </select></label
+  >
+  <p>
+    Upload the test PDF manually to ChatGPT. Review its response before
+    importing.
+  </p>
+  @if (grading.testId) {
+    <a class="btn" href="/api/v1/tests/{{ grading.testId }}/pdf"
+      >Download PDF</a
+    >
+  }
+  <label
+    >Upload JSON<input
+      type="file"
+      accept=".json"
+      (change)="grading.readFile($any($event.target).files[0])" /></label
+  ><label
+    >Or paste evaluation JSON<textarea
+      rows="10"
+      [(ngModel)]="grading.json"
+      (ngModelChange)="grading.preview = null"
+    ></textarea></label
+  ><button [disabled]="!grading.testId" (click)="grading.evaluation()">
+    Validate & preview
+  </button>
+  @if (grading.preview) {
+    <h2>
+      External assessment · {{ grading.preview.score }} /
+      {{ grading.preview.maximum }}
+    </h2>
+    <p>{{ grading.preview.evaluation.overallFeedback }}</p>
+    @for (r of grading.preview.evaluation.results; track r.testQuestionId) {
+      <p>
+        {{ r.testQuestionId }} · {{ r.score }} / {{ r.maxScore }} ·
+        {{ r.feedback }}
+      </p>
+    }
+    <button class="primary" (click)="grading.evaluation(true)">
+      Confirm import
+    </button>
+  }
+</article>

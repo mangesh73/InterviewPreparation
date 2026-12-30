@@ -1,0 +1,92 @@
+export enum Page {
+  Dashboard,
+  Roadmap,
+  QuestionBank,
+  Inbox,
+  Important,
+  Test,
+  History,
+  Evaluation,
+  Revisions,
+  Projects,
+  Excel,
+  Settings,
+}
+
+export const menu = [
+  {
+    page: Page.Dashboard,
+    title: "Dashboard",
+    icon: "layout-dashboard",
+    path: "#/dashboard",
+    section: "Study",
+  },
+  {
+    page: Page.Roadmap,
+    title: "Learning Roadmap",
+    icon: "map",
+    path: "#/learning-roadmap",
+  },
+  {
+    page: Page.QuestionBank,
+    title: "Question Bank",
+    icon: "library",
+    path: "#/question-bank",
+  },
+  {
+    page: Page.Inbox,
+    title: "LinkedIn Inbox",
+    icon: "linkedin",
+    path: "#/linkedin-inbox",
+  },
+  {
+    page: Page.Important,
+    title: "Important Questions",
+    icon: "star",
+    path: "#/important-questions",
+  },
+  {
+    page: Page.Test,
+    title: "Take Test",
+    icon: "clipboard-pen-line",
+    path: "#/take-test",
+    section: "Assessments",
+  },
+  {
+    page: Page.History,
+    title: "Test History",
+    icon: "history",
+    path: "#/test-history",
+  },
+  {
+    page: Page.Evaluation,
+    title: "Evaluation Import",
+    icon: "file-json",
+    path: "#/evaluation-import",
+  },
+  {
+    page: Page.Revisions,
+    title: "Revision Planner",
+    icon: "calendar-clock",
+    path: "#/revision-planner",
+  },
+  {
+    page: Page.Projects,
+    title: "Resume & Projects",
+    icon: "folder-kanban",
+    path: "#/resume-projects",
+    section: "Manage",
+  },
+  {
+    page: Page.Excel,
+    title: "Excel Import / Export",
+    icon: "sheet",
+    path: "#/excel-import-export",
+  },
+  {
+    page: Page.Settings,
+    title: "Settings",
+    icon: "settings",
+    path: "#/settings",
+  },
+];

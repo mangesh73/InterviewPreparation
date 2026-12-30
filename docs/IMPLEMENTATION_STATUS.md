@@ -17,7 +17,7 @@ The repository was empty at inspection. The tracker originals were under Downloa
 ## Remaining verification and deviations
 
 - Native Ubuntu startup tested. Windows, cloud deployment, production authentication and live ChatGPT scoring have not been exercised. Manual JSON import was tested with a fixture.
-- A single Angular template switches pages and keeps hash history. The frontend uses a shared service with flexible row types. Full lazy feature routes, strict response typing and a complete Angular Signals migration remain open.
+- The Angular shell selects standalone feature components using hash navigation. Lazy loading and strict typing for all JSON fields remain open.
 - The dashboard sends all active questions. Paging and filters are applied locally in the table. Some list APIs return whole lists. The physical schema uses JSONB aggregates and a shared taxonomy tree. Separate tables per section and multi-user support would need migrations.
 - Duplicate detection covers normalized exact matches in context. It cannot infer semantic equivalence. Timer recovery uses the deadline and restores acknowledged answers. The last unsaved edit may be lost on a hard refresh. The UI warns on pending changes.
 - No load test, live external evaluator, multi-browser concurrency stress run or exhaustive test of all edit paths. The browser test uses one Chromium instance. Separate service tests cover stale writes and deadline enforcement. Diagnostic coverage should next expand to conflicting imports, slow networks and simultaneous test submissions.
@@ -68,3 +68,11 @@ The production Angular build and 10 Vitest tests passed. Both Chromium scenarios
 The root Dockerfile bundles the Angular production build into the Spring Boot JAR. Compose creates a password on first use, waits for PostgreSQL 16, and exposes the app on loopback. The health check uses Spring Boot Actuator.
 
 Verified on Linux with an isolated Compose project and a fresh database. The dashboard loaded with 43 starter questions, the health endpoint returned UP and both Chrome scenarios passed against the container. The production Angular build and all 10 frontend tests passed. Against a separate PostgreSQL database, Maven reported 11 passing tests and one skipped workbook test because the private source trackers are excluded from the public repository.
+
+## Feature-based refactor
+
+Angular now uses standalone components, feature services, a shared dashboard snapshot and named navigation entries. Spring Boot groups controllers and transactional services by feature. Workflow tests use the extracted services, and InboxControllerTest checks binding the post ID, answer text and version through Spring MVC.
+
+The Angular production build and all 10 frontend unit tests passed. The offline Maven package build against a separate PostgreSQL verification database ran 13 tests with 12 passing and the private tracker workbook case skipped. Both browser scenarios passed against a fresh disposable database. Compared the original and refactored routes and verified the same 57 HTTP method and path combinations. Existing Flyway migrations were preserved.
+
+The refactored Docker image passed its health check and both Chrome scenarios. Spring's generated OpenAPI description exposed all 57 original method/path pairs. The local build ran all 13 backend tests successfully, including the tracker workbook case, against a separate database created from the native seed scripts.

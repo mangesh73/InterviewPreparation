@@ -1,0 +1,101 @@
+<section class="study-tools">
+  <p class="topic-help">
+    Check a topic to complete all its questions, including hidden ones. Uncheck
+    to undo the changes made here.
+  </p>
+  <div class="row">
+    <input
+      type="search"
+      placeholder="Find a topic, technology or question…"
+      aria-label="Search roadmap"
+      [(ngModel)]="outline.roadmapSearch"
+      (ngModelChange)="outline.updateRoadmap()"
+    />
+    <select
+      aria-label="Roadmap status"
+      [(ngModel)]="outline.roadmapStatus"
+      (ngModelChange)="outline.updateRoadmap()"
+    >
+      <option value="">All statuses</option>
+      @for (st of fields.statuses; track st) {
+        <option [value]="st">{{ fields.label(st) }}</option>
+      }
+    </select>
+    <button
+      (click)="
+        outline.roadmapSearch = '';
+        outline.roadmapStatus = '';
+        outline.updateRoadmap();
+        outline.expanded.clear()
+      "
+    >
+      Reset
+    </button>
+  </div>
+  <div class="row">
+    @for (
+      trackName of ["OOP", "HLD", "LLD", "Atlassian", "Google"];
+      track trackName
+    ) {
+      <button
+        [class.primary]="outline.roadmapSearch === trackName"
+        (click)="
+          outline.roadmapSearch = trackName;
+          outline.roadmapStatus = '';
+          outline.updateRoadmap()
+        "
+      >
+        {{ trackName }}
+      </button>
+    }
+  </div>
+</section>
+@for (t of outline.roadmap; track t.id) {
+  <article class="road-section">
+    <div class="line">
+      <button
+        class="plain"
+        [attr.aria-expanded]="
+          outline.expanded.has(t.id) ||
+          !!outline.roadmapSearch ||
+          !!outline.roadmapStatus
+        "
+        (click)="outline.toggleBranch(t.id)"
+      >
+        <i-lucide
+          [name]="
+            outline.expanded.has(t.id) ||
+            outline.roadmapSearch ||
+            outline.roadmapStatus
+              ? 'chevron-down'
+              : 'chevron-right'
+          "
+        />
+        <strong>{{ t.name }}</strong>
+        <span>{{ t.children.length }} modules</span>
+      </button>
+      <div class="row">
+        @if (t.questions.length) {
+          <button class="link" (click)="outline.study(t.questions)">
+            {{ t.done }} / {{ t.questions.length }} completed
+          </button>
+        }
+        <button (click)="outline.node(null, t.id, t.name)">Rename</button
+        ><button (click)="outline.node(t.id)">+ Module</button>
+      </div>
+    </div>
+    @if (
+      outline.expanded.has(t.id) ||
+      outline.roadmapSearch ||
+      outline.roadmapStatus
+    ) {
+      @for (m of t.children; track m.id) {
+        <prep-roadmap-module [technology]="t" [module]="m" />
+      }
+    }
+  </article>
+} @empty {
+  <article>
+    No matching topics. Try another term or clear the status filter.
+  </article>
+}

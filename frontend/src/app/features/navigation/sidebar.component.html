@@ -1,0 +1,38 @@
+<aside>
+  <button class="brand" (click)="navState.go(navState.pages.Dashboard)">
+    <span class="logo"><i-lucide name="layers" /></span>
+    @if (!navState.collapsed) {
+      <strong>InterviewPrep <em>Hub</em></strong>
+    }
+  </button>
+  <nav>
+    @for (item of navState.menu; track item.page) {
+      @if (!navState.collapsed && item.section) {
+        <small>{{ item.section }}</small>
+      }
+      <button
+        [class.selected]="navState.page === item.page"
+        [title]="item.title"
+        (click)="navState.go(item.page)"
+        [disabled]="session.active"
+      >
+        <i-lucide [name]="item.icon" />
+        @if (!navState.collapsed) {
+          {{ item.title }}
+          @if (item.page === navState.pages.Revisions && store.due.length) {
+            <b class="badge">{{ store.due.length }}</b>
+          }
+        }
+      </button>
+    }
+  </nav>
+  <div class="profile">
+    <b class="avatar">U</b>
+    @if (!navState.collapsed) {
+      <div>
+        <strong>My profile</strong>
+        <div class="muted"><i class="dot"></i> Local workspace</div>
+      </div>
+    }
+  </div>
+</aside>

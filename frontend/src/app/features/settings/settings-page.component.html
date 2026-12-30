@@ -1,0 +1,17 @@
+<article>
+  <h2>Workspace</h2>
+  <button (click)="archivePanel.showArchive()">Archived questions</button>
+  @for (q of archivePanel.archives; track q.id) {
+    <div class="line">
+      {{ q.question }}
+      <button (click)="archivePanel.restore(q.id)">Restore</button>
+    </div>
+  }
+  <div class="line">
+    Appearance<button (click)="navState.theme()">
+      Use {{ navState.dark ? "light" : "dark" }} theme
+    </button>
+  </div>
+  <p>Local single-user profile</p>
+  <button (click)="navState.go(navState.pages.Excel)">Manage Excel data</button>
+</article>

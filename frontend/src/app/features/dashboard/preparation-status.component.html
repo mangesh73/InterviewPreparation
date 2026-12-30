@@ -1,0 +1,19 @@
+<article>
+  <h2>Preparation status</h2>
+  <div class="donut" [style.background]="dashboard.slices">
+    <div>
+      <strong>{{ store.questions.length }}</strong
+      >Questions
+    </div>
+  </div>
+  @for (s of fields.statuses; track s; let i = $index) {
+    <button class="legend" (click)="navState.bank({ status: s })">
+      <i
+        [style.background]="
+          ['#dfe3f5', '#799afa', '#29b89a', '#f7ae50', '#6855df'][i]
+        "
+      ></i
+      >{{ fields.label(s) }}<strong>{{ dashboard.amount(s) }}</strong>
+    </button>
+  }
+</article>

@@ -1,0 +1,14 @@
+.post-composer {
+  margin-bottom: 20px;
+}
+.post-composer textarea {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .post-controls > button {
+    width: 100%;
+    max-width: 100%;
+  }
+}

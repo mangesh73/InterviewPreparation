@@ -1,0 +1,20 @@
+.study-tools {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.study-tools input {
+  flex: 1;
+  min-width: min(230px, 100%);
+}
+.study-tools .row {
+  margin: 0;
+}
+.road-section .plain {
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.road-section span .topic-help {
+  margin: 0;
+  color: var(--soft);
+}

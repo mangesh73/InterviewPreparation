@@ -1,0 +1,77 @@
+<article>
+  <div class="line">
+    <h2>Choose questions</h2>
+    <button (click)="list.selected = []; list.filter = {}; list.apply()">
+      Clear selection
+    </button>
+  </div>
+  @if (list.selected.length) {
+    <p>{{ list.selected.length }} manually selected questions</p>
+  } @else {
+    <div class="fields">
+      @for (k of list.filters; track k) {
+        <label
+          >{{ fields.label(k)
+          }}<select
+            [multiple]="['technology', 'module', 'topic'].includes(k)"
+            [(ngModel)]="list.filter[k]"
+            (ngModelChange)="list.apply()"
+          >
+            @if (!["technology", "module", "topic"].includes(k)) {
+              <option value="">All</option>
+            }
+            @for (v of list.options(k); track v) {
+              <option [value]="v">{{ fields.label(v) }}</option>
+            }
+          </select></label
+        >
+      }
+    </div>
+    <p>
+      {{ list.filtered.length }} available · Hold Ctrl or Cmd to select multiple
+      technologies, modules or topics.
+    </p>
+  }
+  <button (click)="navState.bank()">Select manually</button>
+</article>
+<article>
+  <div class="fields">
+    <label>Test title<input [(ngModel)]="exam.config.title" /></label
+    ><label
+      >Format<select
+        [(ngModel)]="exam.config.format"
+        (ngModelChange)="exam.chooseFormat($event)"
+      >
+        <option>Written</option>
+        <option>Scenario</option>
+        <option>Coding</option>
+        <option>System design</option>
+        <option>Project</option>
+      </select></label
+    >
+    <label
+      >Question count<input
+        type="number"
+        min="1"
+        max="200"
+        [(ngModel)]="exam.config.count" /></label
+    ><label
+      >Minutes (0 for unlimited)<input
+        type="number"
+        min="0"
+        [(ngModel)]="exam.config.minutes" /></label
+    ><label
+      >Marks per question<input
+        type="number"
+        min="1"
+        [(ngModel)]="exam.config.marks"
+    /></label>
+    <label
+      ><input type="checkbox" [(ngModel)]="exam.config.random" /> Random
+      selection</label
+    >
+  </div>
+  <button class="primary" [disabled]="ui.busy" (click)="exam.generate()">
+    Create test
+  </button>
+</article>

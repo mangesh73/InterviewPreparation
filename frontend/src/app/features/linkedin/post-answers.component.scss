@@ -1,0 +1,43 @@
+.post-answers {
+  margin: 6px 0 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--hover);
+}
+.post-answers > summary {
+  padding: 12px 16px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.post-answers .open-title,
+.post-answers[open] .closed-title {
+  display: none;
+}
+.post-answers[open] .open-title {
+  display: inline;
+}
+.post-answers[open] {
+  padding: 0 16px 14px;
+}
+.post-answers[open] > summary {
+  margin: 0 -16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.post-answers .answer-text {
+  padding: 4px 0 16px;
+}
+.post-answers label {
+  margin: 0;
+}
+.post-answers textarea {
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.65;
+  width: 100%;
+}
+.post-answers small {
+  margin-left: 10px;
+  color: var(--soft);
+}

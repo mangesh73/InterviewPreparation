@@ -1,0 +1,13 @@
+<article>
+  <div class="line">
+    <h2>Recently added</h2>
+    <button class="link" (click)="navState.bank()">View all</button>
+  </div>
+  @for (q of dashboard.recent; track q.id) {
+    <button class="list" (click)="cards.attemptsFor(q)">
+      {{ q.question }}<span>{{ q.technology }}</span>
+    </button>
+  } @empty {
+    <p>No questions yet.</p>
+  }
+</article>

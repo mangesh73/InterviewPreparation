@@ -1,0 +1,49 @@
+<div class="lesson" [class.topic-complete]="topic.complete">
+  <label
+    class="topic-check"
+    [title]="topic.complete ? 'Reopen topic' : 'Mark topic complete'"
+  >
+    <input
+      type="checkbox"
+      [checked]="topic.complete"
+      [disabled]="outline.savingTopic !== null"
+      [indeterminate]="topic.partial"
+      [attr.aria-label]="'Complete topic: ' + topic.name"
+      (change)="outline.toggleTopic(topic, $any($event.target).checked)"
+    />
+  </label>
+  @if (topic.questions.length) {
+    <button class="lesson-main" (click)="outline.study(topic.questions)">
+      <span>{{ topic.name }}</span
+      ><small>{{ topic.done }} / {{ topic.questions.length }} completed</small
+      ><i-lucide name="arrow-right" />
+    </button>
+  } @else {
+    <div class="lesson-main">
+      <span>{{ topic.name }}</span
+      ><button
+        (click)="
+          outline.quickQuestion(technology.name, module.name, topic.name)
+        "
+      >
+        + Question
+      </button>
+    </div>
+  }
+  <button
+    class="plain"
+    [attr.aria-label]="'Paste LinkedIn questions for ' + topic.name"
+    title="Paste LinkedIn questions for this topic"
+    (click)="inbox.pasteFor(technology.name, module.name, topic.name)"
+  >
+    <i-lucide name="linkedin" />
+  </button>
+  <button
+    class="plain"
+    title="Rename topic"
+    [attr.aria-label]="'Rename ' + topic.name"
+    (click)="outline.node(module.id, topic.id, topic.name)"
+  >
+    <i-lucide name="pencil" />
+  </button>
+</div>

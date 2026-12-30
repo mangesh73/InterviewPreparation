@@ -1,0 +1,69 @@
+<div class="row">
+  <input
+    placeholder="Search questions, topics or IDs"
+    [(ngModel)]="list.filter.search"
+    (ngModelChange)="list.apply()"
+  /><button
+    (click)="
+      list.filter =
+        navState.page === navState.pages.Important
+          ? { special: 'Important' }
+          : {};
+      list.apply()
+    "
+  >
+    Reset filters
+  </button>
+  @if (navState.page !== navState.pages.Test) {
+    <button class="primary" (click)="cards.create()">+ Add question</button>
+  }
+</div>
+<div class="row">
+  @for (k of list.filters; track k) {
+    <select
+      [attr.aria-label]="k"
+      [(ngModel)]="list.filter[k]"
+      (ngModelChange)="list.apply()"
+    >
+      <option [ngValue]="undefined">All {{ fields.label(k) }}</option>
+      @for (v of list.options(k); track v) {
+        <option [value]="v">{{ fields.label(v) }}</option>
+      }
+    </select>
+  }
+</div>
+<div class="row">
+  <input placeholder="Filter name" [(ngModel)]="list.viewName" /><button
+    (click)="list.saveView()"
+    [disabled]="!list.viewName.trim()"
+  >
+    Save filter
+  </button>
+  @for (v of list.views; track $index; let i = $index) {
+    <div class="row">
+      <button (click)="list.filter = { ...v.filter }; list.apply()">
+        {{ v.name }}</button
+      ><button
+        aria-label="Remove filter"
+        (click)="list.views.splice(i, 1); list.persist()"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>
+<details>
+  <summary>Visible columns</summary>
+  <div class="row">
+    @for (k of list.columnOptions; track k) {
+      <label
+        ><input
+          type="checkbox"
+          [checked]="list.columns.includes(k)"
+          (change)="list.toggle(list.columns, k)"
+        />
+        {{ fields.label(k) }}</label
+      >
+    }
+  </div>
+</details>

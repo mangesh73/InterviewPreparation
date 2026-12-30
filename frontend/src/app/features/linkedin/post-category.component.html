@@ -1,0 +1,61 @@
+<div class="category-editor">
+  @if (inbox.customCategory.has(post)) {
+    <label
+      >New category name
+      <input
+        aria-label="New category name"
+        maxlength="60"
+        placeholder="e.g. Cloud Architecture"
+        [ngModel]="inbox.categoryDrafts.get(post)"
+        (ngModelChange)="inbox.categoryDrafts.set(post, $event)"
+        [disabled]="ui.busy > 0"
+      />
+    </label>
+  } @else {
+    <label
+      >Post category
+      <select
+        aria-label="Post category"
+        [ngModel]="inbox.categoryDrafts.get(post) ?? inbox.postCategory(post)"
+        (ngModelChange)="inbox.setCategory(post, $event)"
+        [disabled]="ui.busy > 0"
+      >
+        <option value="">Uncategorized</option>
+        @for (name of inbox.postCategories; track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      [disabled]="ui.busy"
+      (click)="
+        inbox.customCategory.add(post); inbox.categoryDrafts.set(post, '')
+      "
+    >
+      + New category
+    </button>
+  }
+  @if (post.id && inbox.categoryDrafts.has(post)) {
+    <button
+      type="button"
+      class="primary"
+      [disabled]="ui.busy || inbox.emptyCategory(post)"
+      (click)="inbox.saveCategory(post)"
+    >
+      Save category
+    </button>
+  }
+  @if (
+    inbox.customCategory.has(post) ||
+    (post.id && inbox.categoryDrafts.has(post))
+  ) {
+    <button
+      type="button"
+      [disabled]="ui.busy"
+      (click)="inbox.resetCategory(post)"
+    >
+      Cancel
+    </button>
+  }
+</div>

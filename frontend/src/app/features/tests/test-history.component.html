@@ -1,0 +1,17 @@
+<article>
+  @for (t of store.data.tests; track t.id) {
+    <button class="list" (click)="exam.load(t.id)">
+      <div>
+        TEST-{{ t.id }} · {{ t.title }}
+        <p>{{ t.started | date: "medium" }} · {{ t.config.count }} questions</p>
+      </div>
+      <span
+        >{{ fields.label(t.status) }}
+        {{ t.percent != null ? (t.percent | number: "1.0-1") + "%" : "" }}</span
+      >
+    </button>
+  } @empty {
+    <p>No tests yet.</p>
+    <button (click)="navState.go(navState.pages.Test)">Create a test</button>
+  }
+</article>

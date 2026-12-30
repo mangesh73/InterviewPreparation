@@ -1,0 +1,25 @@
+<header>
+  <button
+    aria-label="Toggle menu"
+    (click)="navState.collapsed = !navState.collapsed"
+  >
+    <i-lucide name="panel-left" /></button
+  ><span class="crumb">{{ navState.title }}</span>
+  <form class="search" (ngSubmit)="navState.runSearch()">
+    <i-lucide name="search" /><input
+      name="query"
+      placeholder="Search questions…"
+      [(ngModel)]="navState.search"
+      [disabled]="session.active"
+    />
+  </form>
+  <button (click)="navState.theme()" aria-label="Switch theme">
+    <i-lucide [name]="navState.dark ? 'sun' : 'moon'" /></button
+  ><button
+    class="primary"
+    [disabled]="session.active"
+    (click)="navState.bank(); cards.create()"
+  >
+    <i-lucide name="plus" /> <span>Add question</span>
+  </button>
+</header>

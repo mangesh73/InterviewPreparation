@@ -1,0 +1,42 @@
+<article>
+  <div class="line">
+    <h2>{{ cards.edit.id ? "Edit" : "Add" }} question</h2>
+    <button (click)="cards.edit = null">Cancel</button>
+  </div>
+  <div class="fields">
+    @for (k of fields.qFields; track k) {
+      <label
+        [class.wide]="
+          k === 'question' || fields.answers.includes(k) || k === 'notes'
+        "
+        >{{ fields.label(k) }}
+        @if (k === "difficulty" || k === "type") {
+          <select [(ngModel)]="cards.edit[k]">
+            @for (v of list.options(k); track v) {
+              <option [value]="v">{{ fields.label(v) }}</option>
+            }
+          </select>
+        } @else if (
+          k === "question" || fields.answers.includes(k) || k === "notes"
+        ) {
+          <textarea [(ngModel)]="cards.edit[k]"></textarea>
+        } @else {
+          <input [(ngModel)]="cards.edit[k]" [attr.list]="k" /><datalist
+            [id]="k"
+          >
+            @for (v of store.unique(k); track v) {
+              <option [value]="v"></option>
+            }
+          </datalist>
+        }
+      </label>
+    }
+  </div>
+  <button
+    class="primary"
+    [disabled]="ui.busy"
+    (click)="cards.saveQuestion(cards.edit)"
+  >
+    Save question
+  </button>
+</article>

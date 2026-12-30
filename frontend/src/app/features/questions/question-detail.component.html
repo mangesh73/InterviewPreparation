@@ -1,0 +1,70 @@
+@if (cards.detail; as q) {
+  <div class="line">
+    <button (click)="cards.detail = null">
+      <i-lucide name="chevron-left" /> Back
+    </button>
+    <div class="row">
+      <button (click)="cards.create(q)">Edit</button
+      ><button (click)="cards.archive(q)">Archive</button
+      ><button class="primary" (click)="exam.practice([q])">Test me</button>
+    </div>
+  </div>
+  <article>
+    <p class="accent">
+      {{ q.code }} · {{ q.technology }} / {{ q.module }} / {{ q.topic }}
+    </p>
+    <h1>{{ q.question }}</h1>
+    <button class="primary" (click)="cards.revealed = !cards.revealed">
+      {{ cards.revealed ? "Hide answer" : "Reveal answer" }} · Space
+    </button>
+    @if (cards.revealed) {
+      @for (k of fields.answers; track k) {
+        @if (q[k]) {
+          <h3>{{ fields.label(k) }}</h3>
+          <pre>{{ q[k] }}</pre>
+        }
+      }
+      @if (!q.shortAnswer && !q.detailedAnswer) {
+        <p>Use Edit to add your answer.</p>
+      }
+    }
+  </article>
+  <article>
+    <div class="row">
+      <label
+        >Status<select [(ngModel)]="q.status">
+          @for (v of fields.statuses; track v) {
+            <option [value]="v">{{ fields.label(v) }}</option>
+          }
+        </select></label
+      ><label
+        >Confidence (0–5)<input
+          type="number"
+          min="0"
+          max="5"
+          [(ngModel)]="q.confidence" /></label
+      ><label
+        ><input type="checkbox" [(ngModel)]="q.important" /> Important</label
+      >
+    </div>
+    <label>My notes<textarea [(ngModel)]="q.notes"></textarea></label
+    ><button class="primary" (click)="cards.saveQuestion(q)">
+      Save progress
+    </button>
+    <h3>Previous attempts</h3>
+    @for (a of q.history; track a.testQuestionId) {
+      <details>
+        <summary>Test {{ a.test }} · {{ a.title }}</summary>
+        <pre>{{ a.answer }}</pre>
+        <p>{{ a.feedback }}</p>
+        <button (click)="exam.load(a.test)">Open test</button>
+      </details>
+    } @empty {
+      <p>{{ q.feedback || "No feedback yet." }}</p>
+    }
+    <p>{{ q.source }} {{ q.sourceId }} {{ q.url }} {{ q.company }}</p>
+    @for (src of q.sources; track $index) {
+      <p>{{ src.source }} · {{ src.company }} {{ src.url }}</p>
+    }
+  </article>
+}
