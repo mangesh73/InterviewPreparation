@@ -16,7 +16,7 @@ The repository was empty at inspection. The tracker originals were under Downloa
 
 ## Remaining verification and deviations
 
-- Native Ubuntu startup tested. Docker, Windows, cloud deployment, production authentication and live ChatGPT scoring have not been exercised. Manual JSON import was tested with a fixture.
+- Native Ubuntu startup tested. Windows, cloud deployment, production authentication and live ChatGPT scoring have not been exercised. Manual JSON import was tested with a fixture.
 - A single Angular template switches pages and keeps hash history. The frontend uses a shared service with flexible row types. Full lazy feature routes, strict response typing and a complete Angular Signals migration remain open.
 - The dashboard sends all active questions. Paging and filters are applied locally in the table. Some list APIs return whole lists. The physical schema uses JSONB aggregates and a shared taxonomy tree. Separate tables per section and multi-user support would need migrations.
 - Duplicate detection covers normalized exact matches in context. It cannot infer semantic equivalence. Timer recovery uses the deadline and restores acknowledged answers. The last unsaved edit may be lost on a hard refresh. The UI warns on pending changes.
@@ -62,3 +62,9 @@ Verification used wholepost_prep_verify. Maven package passed 12 tests, Vitest p
 Saved posts contains one paste box, category (including custom labels), and Add. Adding keeps the full post together. Opening a saved entry shows its original text, one answer dropdown and category editing. The extra import screen, split action, duplicate-check button and manual row builder are removed. Valid intact entries can be sent to the Question Bank directly on request. Existing duplicate detection remains on the server. No data migration or reimport is required.
 
 The production Angular build and 10 Vitest tests passed. Both Chromium scenarios passed against the isolated simpleinbox_prep_verify database. They checked the one-box flow, categorization, recall after reload and direct import. The live read-only check showed two saved posts, one visible paste box even after expanding a post, one answer dropdown for that post, and no horizontal overflow at 390px.
+
+## Local Docker Compose startup
+
+The root Dockerfile bundles the Angular production build into the Spring Boot JAR. Compose creates a password on first use, waits for PostgreSQL 16, and exposes the app on loopback. The health check uses Spring Boot Actuator.
+
+Verified on Linux with an isolated Compose project and a fresh database. The dashboard loaded with 43 starter questions, the health endpoint returned UP and both Chrome scenarios passed against the container. The production Angular build and all 10 frontend tests passed. Against a separate PostgreSQL database, Maven reported 11 passing tests and one skipped workbook test because the private source trackers are excluded from the public repository.

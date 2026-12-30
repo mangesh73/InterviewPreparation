@@ -17,4 +17,14 @@ psql -h 127.0.0.1 -p 55439 -U prep prep_recovery -c 'select count(*) from questi
 unset PGPASSWORD
 ```
 
-For Compose use port 5432 with the .env username/password and the same pg_dump/createdb/pg_restore sequence. Store backups outside the checkout in private storage. A master workbook preserves study fields but cannot restore the full test engine. Snapshot the database before upgrades. Verify row counts and a submitted test in the recovery database before switching DB_URL.
+For Compose, run the following from the project root with the database running. Use a new backup filename for each snapshot. The recovery check creates a separate database named `prep_recovery` and requires that name to be unused.
+
+```sh
+docker compose exec -T db sh -ec 'pg_dump -U "$POSTGRES_USER" -Fc prep -f /tmp/prep-backup.dump'
+docker compose cp db:/tmp/prep-backup.dump ./prep-backup.dump
+docker compose exec -T db sh -ec 'createdb -U "$POSTGRES_USER" prep_recovery'
+docker compose exec -T db sh -ec 'pg_restore -U "$POSTGRES_USER" --exit-on-error --no-owner -d prep_recovery /tmp/prep-backup.dump'
+docker compose exec -T db sh -ec 'psql -U "$POSTGRES_USER" -d prep_recovery -c "select count(*) from question"'
+```
+
+Store backups outside the checkout in private storage. A master workbook preserves study fields but cannot restore the full test engine. Snapshot the database before upgrades. Verify row counts and a submitted test in the recovery database before switching databases.

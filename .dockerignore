@@ -1,0 +1,8 @@
+**
+!backend/pom.xml
+!backend/src/main/**
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/angular.json
+!frontend/tsconfig.json
+!frontend/src/**
