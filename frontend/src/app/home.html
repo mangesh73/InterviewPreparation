@@ -1,0 +1,1237 @@
+<div class="shell" [class.fold]="collapsed" [class.dark]="dark">
+  @if (!collapsed) {
+  <div class="shade" (click)="collapsed = true"></div>
+  }
+  <aside>
+    <button class="brand" (click)="go(0)">
+      <span class="logo"><i-lucide name="layers" /></span>
+      @if (!collapsed) {
+      <strong>InterviewPrep <em>Hub</em></strong>
+      }
+    </button>
+    <nav>
+      @for (name of nav; track name; let i = $index) { @if (!collapsed && [0, 5,
+      9].includes(i)) {
+      <small
+        >{{ i === 0 ? "Study" : i === 5 ? "Assessments" : "Manage" }}</small
+      >
+      }
+      <button
+        [class.selected]="page === i"
+        [title]="name"
+        (click)="go(i)"
+        [disabled]="active"
+      >
+        <i-lucide [name]="icons[i]" />
+        @if (!collapsed) { {{ name }} @if (i === 8 && due.length) {
+        <b class="badge">{{ due.length }}</b>
+        } }
+      </button>
+      }
+    </nav>
+    <div class="profile">
+      <b class="avatar">U</b>
+      @if (!collapsed) {
+      <div>
+        <strong>My profile</strong>
+        <div class="muted"><i class="dot"></i> Local workspace</div>
+      </div>
+      }
+    </div>
+  </aside>
+  <main>
+    <header>
+      <button aria-label="Toggle menu" (click)="collapsed = !collapsed">
+        <i-lucide name="panel-left" /></button
+      ><span class="crumb">{{ nav[page] }}</span>
+      <form class="search" (ngSubmit)="runSearch()">
+        <i-lucide name="search" /><input
+          name="query"
+          placeholder="Search questions…"
+          [(ngModel)]="search"
+          [disabled]="active"
+        />
+      </form>
+      <button (click)="theme()" aria-label="Switch theme">
+        <i-lucide [name]="dark ? 'sun' : 'moon'" /></button
+      ><button class="primary" [disabled]="active" (click)="bank(); create()">
+        <i-lucide name="plus" /> <span>Add question</span>
+      </button>
+    </header>
+    @if (busy) {
+    <mat-progress-bar mode="indeterminate" />
+    } @if (error) {
+    <div class="alert">
+      {{ error }}<button (click)="error = ''">Dismiss</button>
+    </div>
+    } @if (message) {
+    <div role="status" class="toast">{{ message }}</div>
+    }
+    <div class="content">
+      @if (!loaded) {
+      <article>
+        {{ error ? "Workspace unavailable" : "Opening your workspace…" }}
+        <button (click)="refresh()">Retry</button>
+      </article>
+      } @else if (edit) {
+      <article>
+        <div class="line">
+          <h2>{{ edit.id ? "Edit" : "Add" }} question</h2>
+          <button (click)="edit = null">Cancel</button>
+        </div>
+        <div class="fields">
+          @for (k of qFields; track k) {
+          <label
+            [class.wide]="
+                  k === 'question' || answers.includes(k) || k === 'notes'
+                "
+            >{{ label(k) }} @if (k === "difficulty" || k === "type") {
+            <select [(ngModel)]="edit[k]">
+              @for (v of options(k); track v) {
+              <option [value]="v">{{ label(v) }}</option>
+              }
+            </select>
+            } @else if ( k === "question" || answers.includes(k) || k ===
+            "notes" ) {
+            <textarea [(ngModel)]="edit[k]"></textarea>
+            } @else {
+            <input [(ngModel)]="edit[k]" [attr.list]="k" /><datalist [id]="k">
+              @for (v of unique(k); track v) {
+              <option [value]="v"></option>
+              }
+            </datalist>
+            }
+          </label>
+          }
+        </div>
+        <button class="primary" [disabled]="busy" (click)="saveQuestion(edit)">
+          Save question
+        </button>
+      </article>
+      } @else if (detail; as q) {
+      <div class="line">
+        <button (click)="detail = null">
+          <i-lucide name="chevron-left" /> Back
+        </button>
+        <div class="row">
+          <button (click)="create(q)">Edit</button
+          ><button (click)="archive(q)">Archive</button
+          ><button class="primary" (click)="practice([q])">Test me</button>
+        </div>
+      </div>
+      <article>
+        <p class="accent">
+          {{ q.code }} · {{ q.technology }} / {{ q.module }} / {{ q.topic }}
+        </p>
+        <h1>{{ q.question }}</h1>
+        <button class="primary" (click)="revealed = !revealed">
+          {{ revealed ? "Hide answer" : "Reveal answer" }} · Space
+        </button>
+        @if (revealed) { @for (k of answers; track k) { @if (q[k]) {
+        <h3>{{ label(k) }}</h3>
+        <pre>{{ q[k] }}</pre>
+        } } @if (!q.shortAnswer && !q.detailedAnswer) {
+        <p>Use Edit to add your answer.</p>
+        } }
+      </article>
+      <article>
+        <div class="row">
+          <label
+            >Status<select [(ngModel)]="q.status">
+              @for (v of statuses; track v) {
+              <option [value]="v">{{ label(v) }}</option>
+              }
+            </select></label
+          ><label
+            >Confidence (0–5)<input
+              type="number"
+              min="0"
+              max="5"
+              [(ngModel)]="q.confidence" /></label
+          ><label
+            ><input type="checkbox" [(ngModel)]="q.important" />
+            Important</label
+          >
+        </div>
+        <label>My notes<textarea [(ngModel)]="q.notes"></textarea></label
+        ><button class="primary" (click)="saveQuestion(q)">
+          Save progress
+        </button>
+        <h3>Previous attempts</h3>
+        @for (a of q.history; track a.testQuestionId) {
+        <details>
+          <summary>Test {{ a.test }} · {{ a.title }}</summary>
+          <pre>{{ a.answer }}</pre>
+          <p>{{ a.feedback }}</p>
+          <button (click)="load(a.test)">Open test</button>
+        </details>
+        } @empty {
+        <p>{{ q.feedback || "No feedback yet." }}</p>
+        }
+        <p>{{ q.source }} {{ q.sourceId }} {{ q.url }} {{ q.company }}</p>
+        @for (src of q.sources; track $index) {
+        <p>{{ src.source }} · {{ src.company }} {{ src.url }}</p>
+        }
+      </article>
+      } @else { @if (page !== 0) {
+      <div class="line">
+        <h1>{{ nav[page] }}</h1>
+        @if (page === 1) {
+        <button (click)="node(null)">+ Technology</button>
+        } @if (page === 9) {
+        <button (click)="project = { questions: [] }">+ Add project</button>
+        }
+      </div>
+      } @switch (page) { @case (0) {
+      <div class="line welcome">
+        <div>
+          <h1>Welcome back!</h1>
+          <p>Here’s your interview preparation overview.</p>
+        </div>
+        <span class="row"
+          ><i-lucide name="calendar-days" />{{ date | date: "EEEE, d MMM y"
+          }}</span
+        >
+      </div>
+      <section class="hero">
+        <div>
+          <small><i-lucide name="book-open" /> Daily practice</small>
+          <h2>
+            {{ due.length ? due.length + " questions due for revision" :
+            questions.length ? "Ready for your next session?" : "Build your
+            question bank" }}
+          </h2>
+          <p>
+            {{ due.length ? "Revisit the topics scheduled for today." :
+            questions.length ? summary.pending + " questions pending across " +
+            progress.length + " technologies." : "Bring your questions and notes
+            into one place." }}
+          </p>
+          <div class="row">
+            <button (click)="questions.length ? resumeTest() : go(10)">
+              {{ questions.length ? "Continue studying" : "Import workbook" }}
+              <i-lucide name="arrow-right" /></button
+            ><button class="glass" (click)="go(5)">
+              <i-lucide name="play" /> Take test
+            </button>
+          </div>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="orbit two"></div>
+          <b>✦</b><b>✦</b><b>✧</b>
+          <div class="card c1"></div>
+          <div class="card c2"></div>
+          <div class="card c3">
+            <i-lucide name="code-xml" /><i></i><i></i><i></i>
+          </div>
+          <span><i-lucide name="check" /></span>
+        </div>
+      </section>
+      <div class="stats">
+        @for (m of stats; track m[0]; let i = $index) {
+        <button
+          class="panel stat"
+          (click)="
+                    i === 2
+                      ? go(8)
+                      : bank(
+                          i === 1
+                            ? { status: 'COMPLETED' }
+                            : i === 3
+                              ? { status: 'INTERVIEW_READY' }
+                              : {}
+                        )
+                  "
+        >
+          <div class="tint t{{ i }}"><i-lucide [name]="m[2]" /></div>
+          <div><span>{{ m[0] }}</span><strong>{{ m[1] }}</strong></div>
+          <i-lucide name="chevron-right" />
+        </button>
+        }
+      </div>
+      <div class="grid">
+        <article>
+          <div class="line">
+            <h2>Technology progress</h2>
+            <button class="link" (click)="go(1)">
+              View roadmap <i-lucide name="arrow-right" />
+            </button>
+          </div>
+          @for (t of progress; track t.name; let i = $index) {
+          <button class="tech" (click)="bank({ technology: t.name })">
+            <b class="symbol" [attr.data-tech]="t.name"
+              >{{ t.name === "JavaScript" ? "JS" : t.name === "TypeScript" ?
+              "TS" : t.name === "React" ? "⚛" : t.name === "Core Java" ? "☕" :
+              t.name === "Spring Boot" ? "S" : t.name.slice(0, 1) }}</b
+            >
+            <div>
+              <strong>{{ t.name }}</strong>
+              <div class="track">
+                <div [style.width.%]="t.pct"></div>
+              </div>
+            </div>
+            <span>{{ t.n }} / {{ t.total }}</span><strong>{{ t.pct }}%</strong>
+          </button>
+          } @empty {
+          <p>Import a workbook or add a question to track progress.</p>
+          }
+        </article>
+        <article>
+          <h2>Preparation status</h2>
+          <div class="donut" [style.background]="slices">
+            <div><strong>{{ questions.length }}</strong>Questions</div>
+          </div>
+          @for (s of statuses; track s; let i = $index) {
+          <button class="legend" (click)="bank({ status: s })">
+            <i
+              [style.background]="
+                        ['#dfe3f5', '#799afa', '#29b89a', '#f7ae50', '#6855df'][
+                          i
+                        ]
+                      "
+            ></i
+            >{{ label(s) }}<strong>{{ amount(s) }}</strong>
+          </button>
+          }
+        </article>
+      </div>
+      <div class="grid">
+        <article>
+          <div class="line">
+            <h2>Recently added</h2>
+            <button class="link" (click)="bank()">View all</button>
+          </div>
+          @for (q of recent; track q.id) {
+          <button class="list" (click)="attemptsFor(q)">
+            {{ q.question }}<span>{{ q.technology }}</span>
+          </button>
+          } @empty {
+          <p>No questions yet.</p>
+          }
+        </article>
+        <article>
+          <h2>Test performance</h2>
+          <p>{{ summary.tests }} completed · {{ summary.average }} average</p>
+          @for (t of progress; track t.name) {
+          <p class="line">{{ t.name }} <strong>{{ t.score }}</strong></p>
+          } @if (data.weakTopics?.length) {
+          <h3>Weak topics</h3>
+          @for (w of data.weakTopics.slice(0, 5); track w.name) {
+          <p class="line">
+            {{ w.name }} · {{ w.attempts }} attempts
+            <strong>{{ w.percent }}%</strong>
+          </p>
+          } }
+          <h3>Recent assessments</h3>
+          @for (t of data.tests.slice(0, 3); track t.id) {
+          <button class="list" (click)="load(t.id)">
+            {{ t.title }} <span>{{ label(t.status) }}</span>
+          </button>
+          } @empty {
+          <button (click)="go(5)">Create your first test</button>
+          }
+        </article>
+      </div>
+      } @case (1) {
+      <section class="study-tools">
+        <p class="topic-help">Check a topic to complete all its questions, including hidden ones. Uncheck to undo the changes made here.</p>
+        <div class="row">
+          <input
+            type="search"
+            placeholder="Find a topic, technology or question…"
+            aria-label="Search roadmap"
+            [(ngModel)]="roadmapSearch"
+            (ngModelChange)="updateRoadmap()"
+          />
+          <select
+            aria-label="Roadmap status"
+            [(ngModel)]="roadmapStatus"
+            (ngModelChange)="updateRoadmap()"
+          >
+            <option value="">All statuses</option>
+            @for(st of statuses;track st){
+            <option [value]="st">{{label(st)}}</option>
+            }
+          </select>
+          <button
+            (click)="roadmapSearch='';roadmapStatus='';updateRoadmap();expanded.clear()"
+          >
+            Reset
+          </button>
+        </div>
+        <div class="row">
+          @for(trackName of ['OOP','HLD','LLD','Atlassian','Google'];track
+          trackName){
+          <button
+            [class.primary]="roadmapSearch===trackName"
+            (click)="roadmapSearch=trackName;roadmapStatus='';updateRoadmap()"
+          >
+            {{trackName}}</button
+          >}
+        </div>
+      </section>
+      @for(t of roadmap;track t.id){
+      <article class="road-section">
+        <div class="line">
+          <button
+            class="plain"
+            [attr.aria-expanded]="expanded.has(t.id)||!!roadmapSearch||!!roadmapStatus"
+            (click)="toggleBranch(t.id)"
+          >
+            <i-lucide
+              [name]="expanded.has(t.id)||roadmapSearch||roadmapStatus?'chevron-down':'chevron-right'"
+            />
+            <strong>{{t.name}}</strong>
+            <span>{{t.children.length}} modules</span>
+          </button>
+          <div class="row">
+            @if(t.questions.length){<button
+              class="link"
+              (click)="study(t.questions)"
+            >
+              {{t.done}} / {{t.questions.length}} completed</button
+            >} <button (click)="node(null,t.id,t.name)">Rename</button
+            ><button (click)="node(t.id)">+ Module</button>
+          </div>
+        </div>
+        @if(expanded.has(t.id)||roadmapSearch||roadmapStatus){ @for(m of
+        t.children;track m.id){
+        <details class="chapter" [open]="!!roadmapSearch||!!roadmapStatus">
+          <summary>
+            {{m.name}}{{m.name==='High-level design'?'
+            (HLD)':m.name==='Low-level design'?' (LLD)':''}}
+            <span>{{m.completedTopics}} / {{m.children.length}} topics completed</span>
+          </summary>
+          <div class="row">
+            @if(m.questions.length){<button
+              class="primary"
+              (click)="study(m.questions)"
+            >
+              Study {{m.questions.length}} questions
+            </button>
+            <button (click)="practice(m.questions.slice(0,200))">
+              Practice test</button
+            >} <button (click)="node(t.id,m.id,m.name)">Rename</button
+            ><button (click)="node(m.id)">+ Topic</button>
+          </div>
+          @if(m.name==='Atlassian practice'||m.name==='Google practice'){
+          <p>
+            Original exercises inspired by public guidance. {{m.name==='Google practice'?'Estimate capacity and test your failure assumptions.':'Explain trade-offs, then change one requirement.'}}
+          </p>
+          <a
+            class="link"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="m.name==='Google practice'?'https://sre.google/workbook/non-abstract-design/':'https://www.atlassian.com/company/careers/resources/interviewing/engineering'"
+            >Read the public guide ↗</a
+          >}
+          <div class="lessons">
+            @for(k of m.children;track k.id){
+            <div class="lesson" [class.topic-complete]="k.complete">
+              <label class="topic-check" [title]="k.complete?'Reopen topic':'Mark topic complete'">
+                <input type="checkbox" [checked]="k.complete" [disabled]="savingTopic!==null"
+                  [indeterminate]="k.partial"
+                  [attr.aria-label]="'Complete topic: '+k.name"
+                  (change)="toggleTopic(k,$any($event.target).checked)" />
+              </label>
+              @if(k.questions.length){
+              <button class="lesson-main" (click)="study(k.questions)">
+                <span>{{k.name}}</span
+                ><small>{{k.done}} / {{k.questions.length}} completed</small
+                ><i-lucide name="arrow-right" />
+              </button>
+              }@else{
+              <div class="lesson-main">
+                <span>{{k.name}}</span
+                ><button (click)="quickQuestion(t.name,m.name,k.name)">
+                  + Question
+                </button>
+              </div>
+              }
+              <button
+                class="plain"
+                [attr.aria-label]="'Paste LinkedIn questions for '+k.name"
+                title="Paste LinkedIn questions for this topic"
+                (click)="pasteFor(t.name,m.name,k.name)"
+              >
+                <i-lucide name="linkedin" />
+              </button>
+              <button
+                class="plain"
+                title="Rename topic"
+                [attr.aria-label]="'Rename '+k.name"
+                (click)="node(m.id,k.id,k.name)"
+              >
+                <i-lucide name="pencil" />
+              </button>
+            </div>
+            }
+          </div>
+        </details>
+        } }
+      </article>
+      }@empty{
+      <article>
+        No matching topics. Try another term or clear the status filter.
+      </article>
+      } } @case (2) {} @case (4) {} @case (3) {
+      <ng-template #postCategoryEditor let-p>
+        <div class="category-editor">
+          @if(customCategory.has(p)){
+            <label>New category name
+              <input aria-label="New category name" maxlength="60" placeholder="e.g. Cloud Architecture"
+                [ngModel]="categoryDrafts.get(p)" (ngModelChange)="categoryDrafts.set(p,$event)"
+                [disabled]="busy>0" />
+            </label>
+          } @else {
+            <label>Post category
+              <select aria-label="Post category" [ngModel]="categoryDrafts.get(p)??postCategory(p)"
+                (ngModelChange)="setCategory(p,$event)" [disabled]="busy>0">
+                <option value="">Uncategorized</option>
+                @for(name of postCategories;track name){<option [value]="name">{{name}}</option>}
+              </select>
+            </label>
+            <button type="button" [disabled]="busy" (click)="customCategory.add(p); categoryDrafts.set(p,'')">+ New category</button>
+          }
+          @if(p.id&&categoryDrafts.has(p)){
+            <button type="button" class="primary" [disabled]="busy||emptyCategory(p)" (click)="saveCategory(p)">Save category</button>
+          }
+          @if(customCategory.has(p)||p.id&&categoryDrafts.has(p)){
+            <button type="button" [disabled]="busy" (click)="resetCategory(p)">Cancel</button>
+          }
+        </div>
+      </ng-template>
+      <ng-template #postAnswers let-p>
+        <details class="post-answers">
+          <summary>
+            <span class="closed-title">{{p.answerText?'Show all answers':'Add answers'}}</span>
+            <span class="open-title">Hide answers</span>
+            @if(answerDrafts.has(p.id)){<small>Unsaved</small>}
+          </summary>
+          @if(p.answerText && !answerDrafts.has(p.id)){
+            <div class="answer-text">{{p.answerText}}</div>
+            <button type="button" (click)="answerDrafts.set(p.id,p.answerText)">Edit answers</button>
+          } @else {
+            <label>Answers for this post
+              <textarea rows="9" aria-label="Answers for this post"
+                [ngModel]="answerDrafts.get(p.id)??''"
+                (ngModelChange)="answerDrafts.set(p.id,$event)"
+                [disabled]="busy>0"
+                placeholder="Paste or write all your answers here. Your numbering, bullet points and line breaks will be kept."></textarea>
+            </label>
+            <div class="row">
+              <button type="button" class="primary"
+                [disabled]="busy||!answerDrafts.has(p.id)||(!p.answerText&&!answerDrafts.get(p.id)?.trim())"
+                (click)="savePostAnswers(p)">{{p.answerText&&!answerDrafts.get(p.id)?.trim()?'Clear answers':'Save answers'}}</button>
+              @if(answerDrafts.has(p.id)){
+                <button type="button" [disabled]="busy" (click)="answerDrafts.delete(p.id)">Cancel</button>
+              }
+            </div>
+          }
+        </details>
+      </ng-template>
+      <article class="linkedin-saved">
+        <h2>Saved posts</h2>
+        <div class="post-composer">
+        <label
+          >Paste LinkedIn post<textarea
+            rows="7"
+            [(ngModel)]="post.raw"
+            placeholder="Paste the full post, including numbered questions…"
+          ></textarea>
+        </label>
+        @if(post.technology&&post.module&&post.topic){
+        <div class="row">
+          <b class="accent"
+            >{{post.technology}} / {{post.module}} / {{post.topic}}</b
+          ><button (click)="post.technology='';post.module='';post.topic=''">
+            Clear topic
+          </button>
+        </div>
+        }
+        <details>
+          <summary>Topic and source details</summary>
+          <div class="fields">
+            @for(k of ['technology','module','topic','company','url'];track k){
+            <label
+              >{{label(k)}}<input
+                [(ngModel)]="post[k]"
+                [attr.list]="'post-'+k"
+              />
+              <datalist [id]="'post-'+k">
+                @for(v of optionsForPost(k);track v){
+                <option [value]="v"></option>
+                }
+              </datalist></label
+            >}
+            <label
+              >Difficulty<select [(ngModel)]="post.difficulty">
+                @for(d of difficulties;track d){
+                <option>{{d}}</option>
+                }
+              </select></label
+            >
+          </div>
+        </details>
+        <div class="post-controls">
+          <ng-container [ngTemplateOutlet]="postCategoryEditor" [ngTemplateOutletContext]="{$implicit:post}"></ng-container>
+          <button type="button" class="primary" [disabled]="busy||!post.raw?.trim()||emptyCategory(post)" (click)="addPost()">
+            <i-lucide name="plus" /> Add
+          </button>
+        </div>
+        </div>
+        <div class="post-filters">
+          <select [(ngModel)]="categoryFilter" aria-label="Filter saved posts by category" class="category-filter">
+            <option [ngValue]="null">All categories</option>
+            <option value="">Uncategorized</option>
+            @for(name of postCategories;track name){<option [value]="name">{{name}}</option>}
+          </select>
+          <input
+            type="search"
+            placeholder="Find a question or answer…"
+            aria-label="Search saved posts"
+            [(ngModel)]="savedSearch"
+          />
+        </div>
+        @for(p of savedPosts;track p.id){
+        <details class="saved-post" [open]="latestPost===p.id">
+          <summary>
+            <span class="category-label">{{postCategory(p)||'Uncategorized'}}</span>
+            @if(p.company){ {{p.company}} · }{{p.approved?'Imported':'Saved'}}
+            <div>{{p.raw.slice(0,95)}}{{p.raw.length>95?'…':''}}</div>
+          </summary>
+          <div class="post-source">{{p.raw}}</div>
+          <ng-container [ngTemplateOutlet]="postAnswers" [ngTemplateOutletContext]="{$implicit:p}"></ng-container>
+          <ng-container [ngTemplateOutlet]="postCategoryEditor" [ngTemplateOutletContext]="{$implicit:p}"></ng-container>
+          @if(!p.approved && p.items.length===1 && p.items[0].question===p.raw){
+            @if(p.items[0].existing){
+              <small>Already in Question Bank</small>
+            } @else if(!p.items[0].issue){
+              <button type="button" class="link" [disabled]="busy" (click)="importSavedPost(p)">Add to Question Bank</button>
+            }
+          }
+        </details>
+        }@empty{
+        <p>{{savedSearch||categoryFilter!==null?'No matching posts.':'No saved posts.'}}</p>
+        }
+      </article>
+      } @case (5) { @if (!test) {
+      <article>
+        <div class="line">
+          <h2>Choose questions</h2>
+          <button (click)="selected = []; filter = {}; apply()">
+            Clear selection
+          </button>
+        </div>
+        @if (selected.length) {
+        <p>{{ selected.length }} manually selected questions</p>
+        } @else {
+        <div class="fields">
+          @for (k of filters; track k) {
+          <label
+            >{{ label(k) }}<select
+              [multiple]="
+                            ['technology', 'module', 'topic'].includes(k)
+                          "
+              [(ngModel)]="filter[k]"
+              (ngModelChange)="apply()"
+            >
+              @if (!["technology", "module", "topic"].includes(k)) {
+              <option value="">All</option>
+              } @for (v of options(k); track v) {
+              <option [value]="v">{{ label(v) }}</option>
+              }
+            </select></label
+          >
+          }
+        </div>
+        <p>
+          {{ filtered.length }} available · Hold Ctrl or Cmd to select multiple
+          technologies, modules or topics.
+        </p>
+        }
+        <button (click)="bank()">Select manually</button>
+      </article>
+      <article>
+        <div class="fields">
+          <label>Test title<input [(ngModel)]="config.title" /></label
+          ><label
+            >Format<select
+              [(ngModel)]="config.format"
+              (ngModelChange)="chooseFormat($event)"
+            >
+              <option>Written</option>
+              <option>Scenario</option>
+              <option>Coding</option>
+              <option>System design</option>
+              <option>Project</option>
+            </select></label
+          >
+          <label
+            >Question count<input
+              type="number"
+              min="1"
+              max="200"
+              [(ngModel)]="config.count" /></label
+          ><label
+            >Minutes (0 for unlimited)<input
+              type="number"
+              min="0"
+              [(ngModel)]="config.minutes" /></label
+          ><label
+            >Marks per question<input
+              type="number"
+              min="1"
+              [(ngModel)]="config.marks"
+          /></label>
+          <label
+            ><input type="checkbox" [(ngModel)]="config.random" /> Random
+            selection</label
+          >
+        </div>
+        <button class="primary" [disabled]="busy" (click)="generate()">
+          Create test
+        </button>
+      </article>
+      } @else if (active) {
+      <div class="line">
+        <h2>{{ test.title }}</h2>
+        <b class="chip"><i-lucide name="clock" /> {{ timer }}</b>
+      </div>
+      <div class="grid exam">
+        <article>
+          <div class="line">
+            <span>Question {{ index + 1 }} of {{ test.questions.length }}</span
+            ><button [class.primary]="current.review" (click)="flag()">
+              <i-lucide name="flag" /> Mark for review
+            </button>
+          </div>
+          <h2>{{ current.question }}</h2>
+          <textarea
+            class="code"
+            [disabled]="locking"
+            rows="14"
+            [(ngModel)]="current.answer"
+            (ngModelChange)="changed()"
+            placeholder="Write your answer or code here…"
+            spellcheck="false"
+          ></textarea>
+          <div class="line">
+            <span>{{ saveState }}</span>
+            @if (saveState === "Save failed") {
+            <button (click)="flush()">Retry</button>
+            }
+            <div class="row">
+              <button [disabled]="locking || !index" (click)="step(index - 1)">
+                Previous</button
+              ><button
+                class="primary"
+                [disabled]="
+                          locking || index + 1 === test.questions.length
+                        "
+                (click)="step(index + 1)"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </article>
+        <article>
+          <h2>Questions</h2>
+          <p>
+            {{ answered }} answered · {{ test.questions.length - answered }}
+            unanswered · {{ flagged }} flagged
+          </p>
+          <div class="row">
+            @for ( q of test.questions; track q.testQuestionId; let i = $index )
+            {
+            <button
+              [class.good]="q.answer.trim()"
+              [class.primary]="i === index"
+              (click)="step(i)"
+            >
+              {{ i + 1 }}{{ q.review ? " ⚑" : "" }}
+            </button>
+            }
+          </div>
+          <hr />
+          <div class="row">
+            <button (click)="step(-1)">Save & exit</button
+            ><button class="primary" [disabled]="locking" (click)="submit()">
+              Submit test
+            </button>
+          </div>
+        </article>
+      </div>
+      } @else {
+      <article>
+        <div class="line">
+          <h2>TEST-{{ test.id }} · {{ test.title }}</h2>
+          <button (click)="test = null">New test</button>
+        </div>
+        <p>
+          {{ label(test.status) }} · {{ test.questions.length }} questions · {{
+          test.minutes || "Unlimited" }} {{ test.minutes ? "min" : "" }} · {{
+          test.maximum }} marks
+        </p>
+        @if (test.status === "DRAFT") {
+        <button class="primary" (click)="load(test.id, '/start')">
+          Start test
+        </button>
+        } @else {
+        <div class="row">
+          <a class="btn" href="/api/v1/tests/{{ test.id }}/pdf">Download PDF</a>
+          @if (!test.evaluation) {
+          <button class="primary" (click)="evaluate(test.id)">
+            Import evaluation
+          </button>
+          }
+        </div>
+        @if (test.evaluation) {
+        <h2>
+          {{ test.score }} / {{ test.maximum }} · {{ test.percent | number:
+          "1.0-1" }}%
+        </h2>
+        <p>
+          Externally generated evaluation · {{ test.evaluation.overallFeedback
+          }}
+        </p>
+        } @for (q of test.questions; track q.testQuestionId) {
+        <h3>{{ $index + 1 }}. {{ q.question }}</h3>
+        <pre>{{ q.answer || "Unanswered" }}</pre>
+        @for ( r of test.evaluation?.results; track r.testQuestionId ) { @if
+        (r.testQuestionId === q.testQuestionId) {
+        <p class="accent">
+          {{ r.score }} / {{ r.maxScore }} · {{ r.feedback }}
+        </p>
+        <p>Missing concepts: {{ r.missingConcepts.join(", ") }}</p>
+        <pre>{{ r.idealAnswer }}</pre>
+        <p>{{ r.followUpQuestions.join(" · ") }}</p>
+        } } } }
+      </article>
+      } } @case (6) {
+      <article>
+        @for (t of data.tests; track t.id) {
+        <button class="list" (click)="load(t.id)">
+          <div>
+            TEST-{{ t.id }} · {{ t.title }}
+            <p>
+              {{ t.started | date: "medium" }} · {{ t.config.count }} questions
+            </p>
+          </div>
+          <span
+            >{{ label(t.status) }} {{ t.percent != null ? (t.percent | number:
+            "1.0-1") + "%" : "" }}</span
+          >
+        </button>
+        } @empty {
+        <p>No tests yet.</p>
+        <button (click)="go(5)">Create a test</button>
+        }
+      </article>
+      } @case (7) {
+      <article>
+        <label
+          >Submitted test<select [(ngModel)]="testId" (change)="preview = null">
+            <option [ngValue]="0">Select test</option>
+            @for (t of data.tests; track t.id) { @if (["SUBMITTED",
+            "EXPIRED"].includes(t.status)) {
+            <option [ngValue]="t.id">TEST-{{ t.id }} · {{ t.title }}</option>
+            } }
+          </select></label
+        >
+        <p>
+          Upload the test PDF manually to ChatGPT. Review its response before
+          importing.
+        </p>
+        @if (testId) {
+        <a class="btn" href="/api/v1/tests/{{ testId }}/pdf">Download PDF</a>
+        }
+        <label
+          >Upload JSON<input
+            type="file"
+            accept=".json"
+            (change)="readFile($any($event.target).files[0])" /></label
+        ><label
+          >Or paste evaluation JSON<textarea
+            rows="10"
+            [(ngModel)]="json"
+            (ngModelChange)="preview = null"
+          ></textarea></label
+        ><button [disabled]="!testId" (click)="evaluation()">
+          Validate & preview
+        </button>
+        @if (preview) {
+        <h2>
+          External assessment · {{ preview.score }} / {{ preview.maximum }}
+        </h2>
+        <p>{{ preview.evaluation.overallFeedback }}</p>
+        @for (r of preview.evaluation.results; track r.testQuestionId) {
+        <p>
+          {{ r.testQuestionId }} · {{ r.score }} / {{ r.maxScore }} · {{
+          r.feedback }}
+        </p>
+        }
+        <button class="primary" (click)="evaluation(true)">
+          Confirm import
+        </button>
+        }
+      </article>
+      } @case (8) {
+      <article>
+        <div class="line">
+          <div class="row">
+            @for ( group of ["Due now", "Upcoming", "Completed"]; track group )
+            {
+            <button
+              [class.primary]="revisionGroup === group"
+              (click)="revisionGroup = group"
+            >
+              {{ group }}
+            </button>
+            }
+          </div>
+          <button
+            [disabled]="!revisions.length"
+            (click)="practice(revisions.slice(0, 20))"
+          >
+            Start revision test
+          </button>
+        </div>
+        @for (q of revisions; track q.id) {
+        <div class="line sep">
+          <div>
+            <button class="link" (click)="attemptsFor(q)">
+              {{ q.question }}
+            </button>
+            <p>
+              {{ q.due < today ? "Overdue" : q.due === today ? "Today" : q.due
+              }} · {{ q.score | number: "1.0-1" }}% · {{ q.feedback }}
+            </p>
+          </div>
+          <div class="row">
+            <input
+              type="date"
+              [(ngModel)]="q.due"
+              aria-label="Revision date"
+            /><button (click)="revision(q, '', 'PATCH')">Reschedule</button>
+            @if (!q.completedRevision) {
+            <button (click)="revision(q, '/complete', 'POST')">Complete</button>
+            }
+          </div>
+        </div>
+        } @empty {
+        <p>No revisions in this group.</p>
+        }
+      </article>
+      } @case (9) { @if (project) {
+      <article>
+        <div class="line">
+          <h2>Project preparation</h2>
+          <button (click)="project = null">Close</button>
+        </div>
+        @for (k of projectFields; track k) {
+        <label
+          >{{ label(k) }} @if (k === "name") {
+          <input [(ngModel)]="project[k]" />
+          } @else {
+          <textarea [(ngModel)]="project[k]"></textarea>
+          }
+        </label>
+        }
+        <label
+          >Linked questions<select multiple [(ngModel)]="project.questions">
+            @for (q of questions; track q.id) {
+            <option [ngValue]="q.id">{{ q.question }}</option>
+            }
+          </select></label
+        ><button class="primary" (click)="saveProject()">Save project</button>
+      </article>
+      } @else { @for (p of data.projects; track p.id) {
+      <article>
+        <div class="line">
+          <h2>{{ p.name }}</h2>
+          <div class="row">
+            <button (click)="project = p">Open project</button
+            ><button
+              [disabled]="!p.questions?.length"
+              (click)="practiceLinked(p)"
+            >
+              Take project test
+            </button>
+          </div>
+        </div>
+        <p>
+          {{ p.technologies }} · {{ p.questions?.length || 0 }} linked questions
+        </p>
+      </article>
+      } } } @case (10) {
+      <article>
+        <h2>Import workbook</h2>
+        <p>
+          Choose a tracker or master workbook. Review the rows before
+          confirming.
+        </p>
+        <input
+          type="file"
+          accept=".xlsx"
+          (change)="upload($any($event.target).files[0])"
+        />
+        @if (batch) {
+        <h3>{{ batch.file }} · {{ batch.items.length }} rows</h3>
+        <p>{{ batch.sheets.join(" · ") }}</p>
+        <details>
+          <summary>Header mapping</summary>
+          <pre>{{ batch.mapping | json }}</pre>
+        </details>
+        <p>
+          {{ duplicateCount("") }} valid · {{ duplicateCount("Duplicate") }}
+          duplicates · {{ duplicateCount("invalid") }} invalid
+        </p>
+        <label
+          ><input type="checkbox" [(ngModel)]="update" /> Update matching
+          application IDs from master workbook</label
+        >
+        @if (update) {
+        <label
+          ><input type="checkbox" [(ngModel)]="notes" /> Overwrite personal
+          notes</label
+        >
+        }
+        <div class="line">
+          <button
+            [disabled]="!previewPage"
+            (click)="previewPage = previewPage - 1"
+          >
+            Previous</button
+          >Page {{ previewPage + 1 }}<button
+            [disabled]="(previewPage + 1) * 20 >= batch.items.length"
+            (click)="previewPage = previewPage + 1"
+          >
+            Next</button
+          ><button class="primary" [disabled]="busy" (click)="confirmImport()">
+            Confirm import
+          </button>
+        </div>
+        @for ( r of batch.items.slice( previewPage * 20, previewPage * 20 + 20
+        ); track $index ) {
+        <details>
+          <summary>
+            {{ r.sourceId }} · {{ r.technology }} · {{ r.question }}
+            <b>{{ r.issue || "Valid" }}</b>
+          </summary>
+          <pre>{{ r | json }}</pre>
+        </details>
+        } }
+      </article>
+      <article>
+        <h2>Export</h2>
+        <div class="row">
+          <a class="btn" href="/api/v1/exports/excel"
+            ><i-lucide name="download" /> Master workbook</a
+          ><a class="btn" href="/api/v1/exports/template">Empty template</a>
+        </div>
+      </article>
+      } @case (11) {
+      <article>
+        <h2>Workspace</h2>
+        <button (click)="showArchive()">Archived questions</button>
+        @for (q of archives; track q.id) {
+        <div class="line">
+          {{ q.question }}
+          <button (click)="restore(q.id)">Restore</button>
+        </div>
+        }
+        <div class="line">
+          Appearance<button (click)="theme()">
+            Use {{ dark ? "light" : "dark" }} theme
+          </button>
+        </div>
+        <p>Local single-user profile</p>
+        <button (click)="go(10)">Manage Excel data</button>
+      </article>
+      } } @if(page===2&&filter.id?.length){
+      <article class="line">
+        <div>
+          <b>Roadmap selection · {{filtered.length}} questions</b>
+          <p>
+            {{filtered[0]?.technology}} · {{filtered[0]?.module}} ·
+            {{filtered[0]?.topic}}
+          </p>
+        </div>
+        <div class="row">
+          <button (click)="go(1)">Back to roadmap</button
+          ><button
+            [disabled]="!filtered.length"
+            (click)="practice(filtered.slice(0,200))"
+          >
+            Practice selection
+          </button>
+        </div>
+      </article>
+      } @if ([2, 4, 5].includes(page) && !test) {
+      <article>
+        <div class="row">
+          <input
+            placeholder="Search questions, topics or IDs"
+            [(ngModel)]="filter.search"
+            (ngModelChange)="apply()"
+          /><button
+            (click)="
+                  filter = page === 4 ? { special: 'Important' } : {}; apply()
+                "
+          >
+            Reset filters
+          </button>
+          @if (page !== 5) {
+          <button class="primary" (click)="create()">+ Add question</button>
+          }
+        </div>
+        <div class="row">
+          @for (k of filters; track k) {
+          <select
+            [attr.aria-label]="k"
+            [(ngModel)]="filter[k]"
+            (ngModelChange)="apply()"
+          >
+            <option [ngValue]="undefined">All {{ label(k) }}</option>
+            @for (v of options(k); track v) {
+            <option [value]="v">{{ label(v) }}</option>
+            }
+          </select>
+          }
+        </div>
+        <div class="row">
+          <input placeholder="Filter name" [(ngModel)]="viewName" /><button
+            (click)="saveView()"
+            [disabled]="!viewName.trim()"
+          >
+            Save filter
+          </button>
+          @for (v of views; track $index; let i = $index) {
+          <div class="row">
+            <button (click)="filter = { ...v.filter }; apply()">
+              {{ v.name }}</button
+            ><button
+              aria-label="Remove filter"
+              (click)="views.splice(i, 1); persist()"
+            >
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        <details>
+          <summary>Visible columns</summary>
+          <div class="row">
+            @for (k of columnOptions; track k) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="columns.includes(k)"
+                (change)="toggle(columns, k)"
+              />
+              {{ label(k) }}</label
+            >
+            }
+          </div>
+        </details>
+        @if (selected.length) {
+        <div class="row">
+          <strong>{{ selected.length }} selected</strong
+          ><button (click)="selected = []">Clear</button
+          ><select [(ngModel)]="bulk">
+            @for (st of statuses; track st) {
+            <option [value]="st">{{ label(st) }}</option>
+            }</select
+          ><button (click)="bulkSave()">Update status</button>
+          @if (page !== 5) {
+          <button
+            class="primary"
+            (click)="go(5); config.count = selected.length"
+          >
+            Take test
+          </button>
+          }
+        </div>
+        }
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    aria-label="Select page"
+                    [checked]="hasPage()"
+                    (change)="selectPage()"
+                  />
+                </th>
+                <th>Question</th>
+                @for (k of columns; track k) {
+                <th>{{ label(k) }}</th>
+                }
+                <th>Important</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (q of results; track q.id) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="q.code"
+                    [checked]="selected.includes(q.id)"
+                    (change)="toggle(selected, q.id)"
+                  />
+                </td>
+                <td>
+                  <button class="plain" (click)="attemptsFor(q)">
+                    {{ q.question }}
+                  </button>
+                </td>
+                @for (k of columns; track k) {
+                <td>
+                  {{ k === "status" ? label(q[k]) : k === "score" && q.score !=
+                  null ? (q.score | number: "1.0-1") + "%" : (q[k] ?? "—") }}
+                </td>
+                }
+                <td>
+                  <button
+                    class="plain"
+                    aria-label="Toggle important"
+                    (click)="shortcut(q)"
+                  >
+                    <i-lucide name="star" [class.gold]="q.important" />
+                  </button>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="10">
+                  No matching questions. Adjust filters or import a workbook.
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="line">
+          <span>{{ filtered.length }} questions</span>
+          <div class="row">
+            <button [disabled]="!pageIndex" (click)="pageIndex = pageIndex - 1">
+              Previous</button
+            >{{ pageIndex + 1 }}<button
+              [disabled]="(pageIndex + 1) * size >= filtered.length"
+              (click)="pageIndex = pageIndex + 1"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </article>
+      } }
+    </div>
+  </main>
+</div>

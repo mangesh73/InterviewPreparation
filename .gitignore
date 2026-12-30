@@ -1,0 +1,16 @@
+backend/target/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/proxy.*.json
+.env
+.local/
+*.log
+question-bank/imports/*
+!question-bank/imports/.gitkeep
+*.dump
+.idea/
+.vscode/
+.DS_Store

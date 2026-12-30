@@ -1,0 +1,33 @@
+{
+  "name": "interviewprep",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --proxy-config proxy.json",
+    "build": "ng build",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/core": "21.2.0",
+    "@angular/common": "21.2.0",
+    "@angular/router": "21.2.0",
+    "@angular/forms": "21.2.0",
+    "@angular/compiler": "21.2.0",
+    "@angular/platform-browser": "21.2.0",
+    "@angular/material": "21.2.0",
+    "@angular/cdk": "21.2.0",
+    "@angular/animations": "21.2.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "lucide-angular": "0.577.0"
+  },
+  "devDependencies": {
+    "@angular/cli": "21.2.0",
+    "@angular/build": "21.2.0",
+    "@angular/compiler-cli": "21.2.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18",
+    "jsdom": "27.4.0",
+    "@playwright/test": "1.58.2",
+    "prettier": "3.8.1"
+  }
+}
