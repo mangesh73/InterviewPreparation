@@ -27,6 +27,13 @@
 }
 .post-answers .answer-text {
   padding: 4px 0 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  font-size: 15px;
+  color: var(--ink);
+}
+.post-answers .plain-answer {
+  white-space: pre-wrap;
 }
 .post-answers label {
   margin: 0;

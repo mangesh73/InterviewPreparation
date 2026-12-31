@@ -916,3 +916,19 @@ textarea:focus-visible {
     height: 18px;
   }
 }
+
+// Angular inserts the sanitized Markdown nodes after component styles are scoped.
+.study-markdown {
+  :is(h1, h2, h3, h4) {
+    font-size: 1.15em;
+    margin: 1.25em 0 0.5em;
+  }
+  p { margin: 0.5em 0; color: inherit; }
+  p:has(> strong:only-child) { margin-top: 1.25em; }
+  :first-child { margin-top: 0; }
+  ul, ol { padding-left: 1.5em; margin: 0.5em 0 1em; }
+  li { margin: 0.25em 0; }
+  code { background: var(--bg); padding: 0.1em 0.3em; border-radius: 4px; }
+  pre { overflow-x: auto; }
+  table { display: block; overflow-x: auto; }
+}

@@ -76,3 +76,7 @@ Angular now uses standalone components, feature services, a shared dashboard sna
 The Angular production build and all 10 frontend unit tests passed. The offline Maven package build against a separate PostgreSQL verification database ran 13 tests with 12 passing and the private tracker workbook case skipped. Both browser scenarios passed against a fresh disposable database. Compared the original and refactored routes and verified the same 57 HTTP method and path combinations. Existing Flyway migrations were preserved.
 
 The refactored Docker image passed its health check and both Chrome scenarios. Spring's generated OpenAPI description exposed all 57 original method/path pairs. The local build ran all 13 backend tests successfully, including the tracker workbook case, against a separate database created from the native seed scripts.
+
+## Saved answer display
+
+The LinkedIn answer viewer renders Markdown and preserves plain-text line breaks. Editing uses the original source. All 13 Angular tests passed. Chrome verified the stored Java revision post renders a heading and 66 bullet points, and the editor retains all 125 original line breaks.

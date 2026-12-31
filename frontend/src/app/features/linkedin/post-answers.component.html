@@ -9,7 +9,11 @@
     }
   </summary>
   @if (post.answerText && !inbox.answerDrafts.has(post.id)) {
-    <div class="answer-text">{{ post.answerText }}</div>
+    @if (post.answerText | answerMarkdown; as html) {
+      <div class="answer-text study-markdown" [innerHTML]="html"></div>
+    } @else {
+      <div class="answer-text plain-answer">{{ post.answerText }}</div>
+    }
     <button
       type="button"
       (click)="inbox.answerDrafts.set(post.id, post.answerText)"
